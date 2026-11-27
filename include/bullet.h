@@ -19,7 +19,7 @@ typedef struct Bullet {
     BulletType_t type;
 } Bullet_t;
 
-// TODO - Se avanza tempo cambiarla con un vector
+// TODO - rendere la Queue un struttura generica
 typedef struct BulletQueue {
     Bullet_t bullets[MAX_SIZE];
     Bullet_t* slots[MAX_SIZE];

@@ -66,8 +66,6 @@ void DrawBulletsCollisionRect(const BulletQueue_t* q)
         
         Rectangle c = q->bullets[i].boxCollider;
 
-        printf("w: %f\n, h: %f\n", c.width, c.height);
-
         DrawRectangleLines(c.x - c.width * 0.5f, 
                             c.y - c.height * 0.5f, 
                             c.width, c.height, GREEN);
