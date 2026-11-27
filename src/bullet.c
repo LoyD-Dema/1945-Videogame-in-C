@@ -2,11 +2,25 @@
 #include "spriteHandler.h"
 #include <stdio.h>
 
-static Sprite_t __bulletSprite;
+static Sprite_t __playerBulletSprite;
+static Sprite_t __enmyBulletSprite;
 
 void InitBullet()
 {
-    __bulletSprite = (Sprite_t){268, 169, 32, 32, CENTERED_PIVOT(32, 32)};
+    __playerBulletSprite = (Sprite_t){4, 202, 32, 32, CENTERED_PIVOT(32, 32)};
+    __enmyBulletSprite = (Sprite_t){268, 169, 32, 32, CENTERED_PIVOT(32, 32)};
+}
+
+static Sprite_t* __GetBulletSprite(BulletType_t type)
+{
+    switch (type)
+    {
+        default:
+        case Player:
+            return &__playerBulletSprite;
+        case Enemy:
+            return &__enmyBulletSprite;
+    }
 }
 
 void UpdateBullets(BulletQueue_t* q)
@@ -23,19 +37,23 @@ void UpdateBullets(BulletQueue_t* q)
             continue;
         }
 
-        q->bullets[i].position.y -= 200 * GetFrameTime();
+        q->bullets[i].position.y -= q->bullets[i].speed * GetFrameTime();
         q->bullets[i].boxCollider.y =  q->bullets[i].position.y;
     }
 }
 
 void DrawBullets(const BulletQueue_t* q)
 {
+    
+    // The type is always the same for the whole q
+    Sprite_t* s = __GetBulletSprite(q->bullets[0].type);
+
     for (int i = 0; i < MAX_SIZE; ++i)
     {
         if(!q->bullets[i].isActive)
         continue;
         
-        DrawSprite(__bulletSprite,q->bullets[i].position, 0, WHITE);
+        DrawSprite(*s, q->bullets[i].position, 0, WHITE);
     }
 }
 
@@ -47,6 +65,9 @@ void DrawBulletsCollisionRect(const BulletQueue_t* q)
         continue;
         
         Rectangle c = q->bullets[i].boxCollider;
+
+        printf("w: %f\n, h: %f\n", c.width, c.height);
+
         DrawRectangleLines(c.x - c.width * 0.5f, 
                             c.y - c.height * 0.5f, 
                             c.width, c.height, GREEN);
@@ -55,7 +76,7 @@ void DrawBulletsCollisionRect(const BulletQueue_t* q)
 
 
 // Queue
-void InitQueue(BulletQueue_t* q)
+void InitQueue(BulletQueue_t* q, BulletType_t type, Bullet_t bToCopy)
 {
     q->head = 0;
     q->tail = 0;
@@ -63,15 +84,16 @@ void InitQueue(BulletQueue_t* q)
 
     for (int i = 0; i < MAX_SIZE; ++i)
     {
-        Bullet_t b;
-        b.position = (Vector2){-100, 0};
-        b.boxCollider = (Rectangle){b.position.x, b.position.y, 
-                                    __bulletSprite.width * GetScale().x - 10,
-                                     __bulletSprite.height * GetScale().y - 10};
-        b.baseDamage = 10;
-        b.speed = 300;
-        b.isActive = false;
-        q->bullets[i] = b;
+        
+        q->bullets[i].type = type;
+        Sprite_t* s = __GetBulletSprite(type);
+        bToCopy.position = (Vector2){-100, 0};
+        bToCopy.boxCollider = (Rectangle){bToCopy.position.x, bToCopy.position.y, 
+                                    s->width * GetScale().x - 25,
+                                    s->height * GetScale().y - 25};
+        bToCopy.isActive = false;
+        bToCopy.drawCollider = false;
+        q->bullets[i] = bToCopy;
         Enqueue(q, &q->bullets[i]);
     }
 }

@@ -140,7 +140,12 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     __confiens = confiens;
     playerBoxCollider = (Rectangle){__playerPos.x, __playerPos.y, __width - 35, __height - 25};
 
-    InitQueue(&bQueue);
+
+    Bullet_t b;
+    b.baseDamage = 10;
+    b.speed = 450;
+
+    InitQueue(&bQueue, Player, b);
 }
 
 void HandlePlayerInput()

@@ -4,6 +4,10 @@
 
 #include "raylib.h"
 
+typedef enum BulletType {
+    Player,
+    Enemy,
+} BulletType_t;
 
 typedef struct Bullet {
     Vector2 position;
@@ -12,6 +16,7 @@ typedef struct Bullet {
     float speed;
     bool isActive;
     bool drawCollider;
+    BulletType_t type;
 } Bullet_t;
 
 // TODO - Se avanza tempo cambiarla con un vector
@@ -28,7 +33,7 @@ void UpdateBullets(BulletQueue_t* q);
 void DrawBullets(const BulletQueue_t* q);
 
 // Queue
-void InitQueue(BulletQueue_t* q);
+void InitQueue(BulletQueue_t* q, BulletType_t type, Bullet_t bToCopy);
 bool IsEmpty(const BulletQueue_t* q);
 bool IsFull(const BulletQueue_t* q);
 void Enqueue(BulletQueue_t* q, Bullet_t* slot);

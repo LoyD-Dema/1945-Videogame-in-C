@@ -58,15 +58,16 @@ void Init()
     InitSpriteHandler(0.15f);
     ChangeScale((Vector2){2.0f, 2.0f});
 
+    // Bullet
+    InitBullet();
+
+
     // Player
     InitPlayer((Vector2){screenWidth * 0.5f, screenHeight - 350}, 250.0f, 
                 (Vector2){screenWidth * 0.5f - 100, 75});
 
     // Background
     InitBackground();
-
-    // Bullet
-    InitBullet();
 
     // UI
     InitUI(playerHealth, playerLife);
