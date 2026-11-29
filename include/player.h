@@ -4,7 +4,7 @@
 #include "spriteHandler.h"
 
 extern Sprite_t playerSprites[];
-extern Rectangle boxCollsion;
+extern Rectangle playerBoxCollider;
 extern float playerHealth;
 extern char playerLife;
 extern unsigned int playerScore;
