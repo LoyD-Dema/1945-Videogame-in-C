@@ -5,6 +5,7 @@
 #include "UI.h"
 #include "background.h"
 #include "bullet.h"
+#include "enemy.h"
 
 // Variables
 const int screenWidth = 1280; //640
@@ -23,6 +24,9 @@ static void __Update()
     // SpriteHandler
     UpdateFrameCounter();
 
+    // Enemy
+    UpdateEnemy();
+
     // Player
     UpdatePlayer();
 
@@ -37,11 +41,15 @@ static void __Draw()
     // Background
     DrawBackground();
 
+    // Enemy
+    DrawEnemy();
+
     // Player
     DrawPlayer();
     
     // CollsionsBox
-    DrawPlayerCollisionRect();
+    DrawPlayerCollisionRect();  // Also draws the player bullets colliders
+    DrawEnemyCollider();        // Also draws the enemies bullets colliders
     
     // UI
     DrawUI(screenWidth, screenHeight);
@@ -61,6 +69,8 @@ void Init()
     // Bullet
     InitBullet();
 
+    // Enemy
+    InitEnemy();
 
     // Player
     InitPlayer((Vector2){screenWidth * 0.5f, screenHeight - 350}, 250.0f, 
