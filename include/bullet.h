@@ -15,7 +15,6 @@ typedef struct Bullet {
     float baseDamage;
     float speed;
     bool isActive;
-    bool drawCollider;
     BulletType_t type;
 } Bullet_t;
 

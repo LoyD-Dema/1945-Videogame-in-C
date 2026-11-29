@@ -87,11 +87,11 @@ void InitQueue(BulletQueue_t* q, BulletType_t type, Bullet_t bToCopy)
 
         Sprite_t* s = __GetBulletSprite(type);
         bToCopy.position = (Vector2){-100, 0};
-        bToCopy.boxCollider = (Rectangle){bToCopy.position.x, bToCopy.position.y, 
-                                    s->width * GetScale().x - 25,
-                                    s->height * GetScale().y - 25};
+        bToCopy.boxCollider = (Rectangle){bToCopy.position.x, 
+                                          bToCopy.position.y, 
+                                          (s->width - 13) * GetScale().x,
+                                          (s->height - 13) * GetScale().y};
         bToCopy.isActive = false;
-        bToCopy.drawCollider = false;
         q->bullets[i] = bToCopy;
         Enqueue(q, &q->bullets[i]);
     }
