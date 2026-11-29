@@ -51,7 +51,7 @@ void DrawBullets(const BulletQueue_t* q)
     for (int i = 0; i < MAX_SIZE; ++i)
     {
         if(!q->bullets[i].isActive)
-        continue;
+            continue;
         
         DrawSprite(*s, q->bullets[i].position, 0, WHITE);
     }
@@ -83,7 +83,8 @@ void InitQueue(BulletQueue_t* q, BulletType_t type, Bullet_t bToCopy)
     for (int i = 0; i < MAX_SIZE; ++i)
     {
         
-        q->bullets[i].type = type;
+        bToCopy.type = type;
+
         Sprite_t* s = __GetBulletSprite(type);
         bToCopy.position = (Vector2){-100, 0};
         bToCopy.boxCollider = (Rectangle){bToCopy.position.x, bToCopy.position.y, 
