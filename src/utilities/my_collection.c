@@ -12,17 +12,16 @@ struct Queue {
     size_t head;
 };
 
-Queue_t* myCol_CreateQueue(size_t itemSize)
+void myCol_CreateQueue(size_t itemSize, Queue_t* outQ)
 {
-    Queue_t* q = malloc(sizeof(Queue_t));
-    q-> capacity = 8;       // default capacity
-    q->itemSize = itemSize;
-    q->count = 0;
-    q->tail = 0;
-    q->head = 0;
+    outQ-> capacity = 8;       // default capacity
+    outQ->itemSize = itemSize;
+    outQ->count = 0;
+    outQ->tail = 0;
+    outQ->head = 0;
 
-    q->items = malloc(q-> capacity * q->itemSize); 
-    return q;
+    outQ->items = malloc(outQ-> capacity * outQ->itemSize); 
+    return outQ;
 }
 
 void myCol_Enqueue(Queue_t* q, void* item)
@@ -90,6 +89,5 @@ void myCol_DestroyQueue(Queue_t* q)
     q->head = 0;
     q->tail = 0;
     q->itemSize = 0;
-    free(q);
 }
 
