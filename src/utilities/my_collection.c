@@ -3,6 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+
+#pragma region Queue
 struct Queue {
     void* items;
     size_t count;
@@ -21,7 +24,6 @@ void myCol_CreateQueue(size_t itemSize, Queue_t* outQ)
     outQ->head = 0;
 
     outQ->items = malloc(outQ-> capacity * outQ->itemSize); 
-    return outQ;
 }
 
 void myCol_Enqueue(Queue_t* q, void* item)
@@ -59,7 +61,7 @@ bool myCol_Dequeue(Queue_t* q, void* outItem)
 {
     if(q->count == 0)
     {
-        // No items in the Qeue
+        // No items in the Queue
         return false;
     }
 
@@ -76,11 +78,6 @@ bool myCol_Dequeue(Queue_t* q, void* outItem)
     return true;
 }
 
-size_t myCol_QueueCount(Queue_t* q)
-{
-    return q->count;
-}
-
 void myCol_DestroyQueue(Queue_t* q)
 {
     free(q->items);
@@ -88,6 +85,15 @@ void myCol_DestroyQueue(Queue_t* q)
     q->count = 0;
     q->head = 0;
     q->tail = 0;
-    q->itemSize = 0;
+    q->itemSize = 0;    
 }
 
+size_t myCol_QueueCount(Queue_t* q)
+{
+    return q->count;
+}
+
+size_t myCol_QueueCount(Queue_t* q)
+{
+    return q->capacity;
+}

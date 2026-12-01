@@ -7,7 +7,7 @@
 #include "bullet.h"
 #include "enemy.h"
 
-// Variables
+
 const int screenWidth = 1280; //640
 const int screenHeight =  960; //480
 

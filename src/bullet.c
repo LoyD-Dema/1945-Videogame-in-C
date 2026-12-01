@@ -1,6 +1,8 @@
 #include "bullet.h"
 #include "spriteHandler.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static Sprite_t __playerBulletSprite;
 static Sprite_t __enmyBulletSprite;
@@ -11,21 +13,62 @@ void InitBullet()
     __enmyBulletSprite = (Sprite_t){268, 169, 32, 32, CENTERED_PIVOT(32, 32)};
 }
 
-static Sprite_t* __GetBulletSprite(BulletType_t type)
+
+// Queue
+void CreateBullets(Queue_t* q, BulletType_t type, float damage, float speed)
 {
-    switch (type)
+    myCol_CreateQueue(sizeof(Bullet_t*), q);
+    Sprite_t s;
+
+    if(type == Player) s = __playerBulletSprite;
+    else if(type == Enemy) s = __enmyBulletSprite;
+
+    for(int i = 0; i < myCol_QueueCapacity(q); ++i)
     {
-        default:
-        case Player:
-            return &__playerBulletSprite;
-        case Enemy:
-            return &__enmyBulletSprite;
+        Bullet_t* b = (Bullet_t*)malloc(sizeof(Bullet_t));          // Non tanto cache friendly
+        b->sprite = s;
+        b->position = (Vector2){-100, 0}; 
+        b->boxCollider = (Rectangle){b->position.x,        
+                                    b->position.y,
+                                    b->sprite.width * GetScale().x,
+                                    b->sprite.height * GetScale().y}; 
+        b->baseDamage = damage;
+        b->speed = speed;
+        b->isActive = false;
+        b->direction = (Vector2){0 ,0};
+
+        myCol_Enqueue(q, &b);
     }
 }
 
-void UpdateBullets(BulletQueue_t* q)
+void ReturnBullet(Queue_t* q, Bullet_t* b)
 {
-    for (int i = 0; i < MAX_SIZE; ++i)
+    myCol_Enqueue(q, &b);
+    b->isActive = false;
+}
+
+void GetBullet(Queue_t* q, Bullet_t* outB)
+{
+    Bullet_t* b;
+    myCol_Dequeue(q, &b);
+    b->isActive = true;
+    outB = b;
+}
+
+void DestroyBullets(Queue_t* q)
+{
+    Bullet_t* b;
+    while(myCol_Dequeue(q, &b))
+    {
+        free(b);
+    }
+
+    myCol_DestroyQueue(q);
+}
+
+void UpdateBullets(Queue_t* q)
+{
+    for (int i = 0; i < myCol_QueueCount(q) ; ++i)
     {
         if(!q->bullets[i].isActive)
             continue;
@@ -42,93 +85,35 @@ void UpdateBullets(BulletQueue_t* q)
     }
 }
 
-void DrawBullets(const BulletQueue_t* q)
+void DrawBullets(const Queue_t* q)
 {
     
-    // The type is always the same for the whole q
-    Sprite_t* s = __GetBulletSprite(q->bullets[0].type);
+    // // The type is always the same for the whole q
+    // Sprite_t* s = __GetBulletSprite(q->bullets[0].type);
 
-    for (int i = 0; i < MAX_SIZE; ++i)
-    {
-        if(!q->bullets[i].isActive)
-            continue;
+    // for (int i = 0; i < myCol_QueueCount(q); ++i)
+    // {
+    //     if(!q->bullets[i].isActive)
+    //         continue;
         
-        DrawSprite(*s, q->bullets[i].position, 0, WHITE);
-    }
+    //     DrawSprite(*s, q->bullets[i].position, 0, WHITE);
+    // }
 }
 
-void DrawBulletsCollisionRect(const BulletQueue_t* q)
+void DrawBulletsCollisionRect(const Queue_t* q)
 {
-    for (int i = 0; i < MAX_SIZE; ++i)
-    {
-        if(!q->bullets[i].isActive)
-        continue;
+//     for (int i = 0; i < myCol_QueueCount(q); ++i)
+//     {
+//         if(!q->bullets[i].isActive)
+//         continue;
         
-        Rectangle c = q->bullets[i].boxCollider;
+//         Rectangle c = q->bullets[i].boxCollider;
 
-        DrawRectangleLines(c.x - c.width * 0.5f, 
-                            c.y - c.height * 0.5f, 
-                            c.width, c.height, GREEN);
-    }
+//         DrawRectangleLines(c.x - c.width * 0.5f, 
+//                             c.y - c.height * 0.5f, 
+//                             c.width, c.height, GREEN);
+//     }
 }
 
 
-// Queue
-void InitQueue(BulletQueue_t* q, BulletType_t type, Bullet_t bToCopy)
-{
-    q->head = 0;
-    q->tail = 0;
-    q->size = 0;
-
-    for (int i = 0; i < MAX_SIZE; ++i)
-    {
-        
-        bToCopy.type = type;
-
-        Sprite_t* s = __GetBulletSprite(type);
-        bToCopy.position = (Vector2){-100, 0};
-        bToCopy.boxCollider = (Rectangle){bToCopy.position.x, 
-                                          bToCopy.position.y, 
-                                          (s->width - 13) * GetScale().x,
-                                          (s->height - 13) * GetScale().y};
-        bToCopy.isActive = false;
-        q->bullets[i] = bToCopy;
-        Enqueue(q, &q->bullets[i]);
-    }
-}
-
-bool IsEmpty(const BulletQueue_t* q) 
-{
-    return q->size == 0;
-}
-
-bool IsFull(const BulletQueue_t* q) 
-{
-    return q->size == MAX_SIZE;
-}
-
-void Enqueue(BulletQueue_t* q, Bullet_t* slot) 
-{
-    
-    if (IsFull(q)) {
-        return;
-    }
-
-    q->slots[q->tail] = slot;
-    q->tail = (q->tail + 1) % MAX_SIZE;
-    q->size++;
-}
-
-Bullet_t* Dequeue(BulletQueue_t* q) 
-{
-    if (IsEmpty(q)) {
-        return NULL;
-    }
-
-    Bullet_t* slot = &(q->bullets[q->head]);
-    q->head = (q->head + 1) % MAX_SIZE;
-    q->size--;
-
-    return slot;
-}
 

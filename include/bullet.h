@@ -1,8 +1,9 @@
 #ifndef BULLET_H
 #define BULLET_H
-#define MAX_SIZE 100
 
 #include "raylib.h"
+#include "my_collection.h"
+#include "spriteHandler.h"
 
 typedef enum BulletType {
     Player,
@@ -10,35 +11,25 @@ typedef enum BulletType {
 } BulletType_t;
 
 typedef struct Bullet {
-    Vector2 position;
-    Rectangle boxCollider;
-    float baseDamage;
-    float speed;
-    bool isActive;
-    BulletType_t type;
-} Bullet_t;
-
-// TODO - rendere la Queue un struttura generica
-typedef struct BulletQueue {
-    Bullet_t bullets[MAX_SIZE];
-    Bullet_t* slots[MAX_SIZE];
-    int head;
-    int tail;
-    int size;
-} BulletQueue_t;
+    bool isActive;          // 1 +
+    float baseDamage;       // 4 +
+    float speed;            // 4 +
+    Vector2 position;       // 8 +
+    Vector2 direction;      // 8 +
+    Rectangle boxCollider;  // 16 + 
+    Sprite_t sprite;        // 24 =
+} Bullet_t;                 // 65 -> 68
 
 void InitBullet();
-void UpdateBullets(BulletQueue_t* q);
-void DrawBullets(const BulletQueue_t* q);
+void UpdateBullets(Queue_t* q);
+void DrawBullets(const Queue_t* q);
+void DrawBulletsCollisionRect(const Queue_t* q);
 
 // Queue
-void InitQueue(BulletQueue_t* q, BulletType_t type, Bullet_t bToCopy);
-bool IsEmpty(const BulletQueue_t* q);
-bool IsFull(const BulletQueue_t* q);
-void Enqueue(BulletQueue_t* q, Bullet_t* slot);
-Bullet_t* Dequeue(BulletQueue_t* q);
-void DrawBulletsCollisionRect(const BulletQueue_t* q);
-
+void CreateBullets(Queue_t* q,  BulletType_t type, float damage, float speed);
+void ReturnBullet(Queue_t* q, Bullet_t* b);
+void GetBullet(Queue_t* q, Bullet_t* outB);
+void DestroyBullets(Queue_t* q);
 
 
 #endif // BULLET_H

@@ -1,6 +1,6 @@
 #include "player.h"
 #include <math.h>
-#include "bullet.h"
+#include "bullet.h".
 #include "stdlib.h"
 
 static char __currentSprite = 0;
@@ -13,7 +13,7 @@ static float __height;
 static float __fireRate = 0.15f;
 static float __elapsedFireRateTime;
 static Vector2 __playerPos;
-static BulletQueue_t bQueue;
+static Queue_t __bQueue;
 
 Sprite_t playerSprites[3];
 Rectangle playerBoxCollider;
@@ -59,13 +59,14 @@ static void __HandleMovement()
 static void __Shoot()
 {
     // Pooling
-    Bullet_t* b = Dequeue(&bQueue);
+    Bullet_t* b;
+   GetBullet(&__bQueue, b);
     if(b != NULL)
     {
         b->position = (Vector2){__playerPos.x, __playerPos.y - 50};
         b->boxCollider.x = __playerPos.x;
         b->boxCollider.y = __playerPos.y;
-        b->isActive = true;
+        b->direction = (Vector2){0, 1};
     }
 }
 
@@ -145,7 +146,7 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     b.baseDamage = 10;
     b.speed = 450;
 
-    InitQueue(&bQueue, Player, b);
+    myCol_CreateQueue(sizeof(Bullet_t), &__bQueue);
 }
 
 void HandlePlayerInput()
@@ -164,12 +165,12 @@ void UpdatePlayer()
 
     __elapsedFireRateTime -= GetFrameTime();
 
-    UpdateBullets(&bQueue);
+    UpdateBullets(&__bQueue);
 }
 
 void DrawPlayer()
 {
-    DrawBullets(&bQueue);
+    DrawBullets(&__bQueue);
     DrawSprite(__GetCurrentPlayerSprite(), __playerPos, 0, WHITE);
 }
 
@@ -178,7 +179,7 @@ void DrawPlayerCollisionRect()
     DrawRectangleLines(playerBoxCollider.x - playerBoxCollider.width * 0.5f, 
                             playerBoxCollider.y - playerBoxCollider.height * 0.5f, 
                             playerBoxCollider.width, playerBoxCollider.height, GREEN);
-    DrawBulletsCollisionRect(&bQueue);
+    DrawBulletsCollisionRect(&__bQueue);
 }
 
 Vector2 GetPlayerPos()
