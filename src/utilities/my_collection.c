@@ -4,16 +4,7 @@
 #include <string.h>
 
 
-
 #pragma region Queue
-struct Queue {
-    void* items;
-    size_t count;
-    size_t capacity;
-    size_t itemSize;
-    size_t tail;
-    size_t head;
-};
 
 void myCol_CreateQueue(size_t itemSize, Queue_t* outQ)
 {
@@ -93,7 +84,7 @@ size_t myCol_QueueCount(Queue_t* q)
     return q->count;
 }
 
-size_t myCol_QueueCount(Queue_t* q)
+size_t myCol_QueueCapacity(Queue_t* q)
 {
     return q->capacity;
 }

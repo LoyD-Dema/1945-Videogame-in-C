@@ -21,14 +21,12 @@ typedef struct Bullet {
 } Bullet_t;                 // 65 -> 68
 
 void InitBullet();
-void UpdateBullets(Queue_t* q);
-void DrawBullets(const Queue_t* q);
-void DrawBulletsCollisionRect(const Queue_t* q);
 
 // Queue
 void CreateBullets(Queue_t* q,  BulletType_t type, float damage, float speed);
+void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed);
 void ReturnBullet(Queue_t* q, Bullet_t* b);
-void GetBullet(Queue_t* q, Bullet_t* outB);
+bool GetBullet(Queue_t* q, Bullet_t** outB);
 void DestroyBullets(Queue_t* q);
 
 

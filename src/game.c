@@ -25,7 +25,7 @@ static void __Update()
     UpdateFrameCounter();
 
     // Enemy
-    UpdateEnemy();
+    //UpdateEnemy();
 
     // Player
     UpdatePlayer();
@@ -42,14 +42,14 @@ static void __Draw()
     DrawBackground();
 
     // Enemy
-    DrawEnemy();
+    //DrawEnemy();
 
     // Player
     DrawPlayer();
     
     // CollsionsBox
-    DrawPlayerCollisionRect();  // Also draws the player bullets colliders
-    DrawEnemyCollider();        // Also draws the enemies bullets colliders
+    DrawPlayerCollider();  // Also draws the player bullets colliders
+    //DrawEnemyCollider();        // Also draws the enemies bullets colliders
     
     // UI
     DrawUI(screenWidth, screenHeight);
@@ -70,7 +70,7 @@ void Init()
     InitBullet();
 
     // Enemy
-    InitEnemy();
+    //InitEnemy();
 
     // Player
     InitPlayer((Vector2){screenWidth * 0.5f, screenHeight - 350}, 250.0f, 
