@@ -6,11 +6,13 @@
 #include "background.h"
 #include "bullet.h"
 #include "enemy.h"
-
+#include "stdint.h"
 
 const int screenWidth = 1280; //640
 const int screenHeight =  960; //480
 
+VectorList_t UpdateList;
+VectorList_t DrawList;
 
 // Private functions
 static void __Input()
@@ -24,11 +26,20 @@ static void __Update()
     // SpriteHandler
     UpdateFrameCounter();
 
+    for(size_t i = 0; i < myCol_VectorListCount(&UpdateList); ++i)
+    {
+        UpdateFn_t fn;
+        if(myCol_GetItemFromVectorList(&UpdateList, i, &fn))
+        {
+            fn();
+        }
+    } 
+
     // Enemy
     //UpdateEnemy();
 
     // Player
-    UpdatePlayer();
+    //UpdatePlayer();
 
     // Background
     UpdateBackground();
@@ -41,15 +52,17 @@ static void __Draw()
     // Background
     DrawBackground();
 
+    for(size_t i = 0; i < myCol_VectorListCount(&DrawList); ++i)
+    {
+        UpdateFn_t fn; 
+        if(myCol_GetItemFromVectorList(&DrawList, i, &fn))
+        {
+            fn();
+        }
+    } 
+
     // Enemy
     //DrawEnemy();
-
-    // Player
-    DrawPlayer();
-    
-    // CollsionsBox
-    DrawPlayerCollider();  // Also draws the player bullets colliders
-    //DrawEnemyCollider();        // Also draws the enemies bullets colliders
     
     // UI
     DrawUI(screenWidth, screenHeight);
@@ -62,6 +75,9 @@ void Init()
 {
     InitWindow(screenWidth, screenHeight, "1945");
     
+    myCol_CreateVectorList(sizeof(UpdateFn_t), &UpdateList);
+    myCol_CreateVectorList(sizeof(UpdateFn_t), &DrawList);      // la signature per DrawList e UpdateList e' uguale
+
     // SpriteHandler
     InitSpriteHandler(0.15f);
     ChangeScale((Vector2){2.0f, 2.0f});

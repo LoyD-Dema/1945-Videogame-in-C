@@ -2,6 +2,7 @@
 #include <math.h>
 #include "bullet.h"
 #include "stdlib.h"
+#include "game.h"
 
 static char __currentSprite = 0;
 static float __playerSpeed;
@@ -17,6 +18,7 @@ static Queue_t __bQueue;
 static float __baseBulletDamage = 10;
 static float __baseBulletSpeed = 200;
 
+static VectorList_t __activeBullets;
 
 Sprite_t playerSprites[3];
 Rectangle playerBoxCollider;
@@ -59,6 +61,7 @@ static void __HandleMovement()
     __velocity = (Vector2){dir.x * __playerSpeed * dt, dir.y * __playerSpeed * dt};
 }
 
+
 static void __Shoot()
 {
     // Pooling
@@ -75,8 +78,7 @@ static void __Shoot()
         b->boxCollider.x = __playerPos.x;
         b->boxCollider.y = __playerPos.y;
         b->direction = (Vector2){0, -1};
-
-        // Aggiungerlo alla UpdateList, ColliderList, DrawList;
+        myCol_AddToVectorList(&__activeBullets, &b);
     }
 }
 
@@ -156,14 +158,44 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     b.baseDamage = 10;
     b.speed = 450;
 
-    myCol_CreateQueue(sizeof(Bullet_t), &__bQueue);
+    myCol_CreateQueue(sizeof(Bullet_t*), &__bQueue);
     CreateBullets(&__bQueue, Player, __baseBulletDamage, __baseBulletSpeed);
+
+    myCol_CreateVectorList(sizeof(Bullet_t*),&__activeBullets);
+    UpdateFn_t updateFn = UpdatePlayer;
+    myCol_AddToVectorList(&UpdateList, &updateFn);
+
+    UpdateFn_t drawFn = DrawPlayer;
+    myCol_AddToVectorList(&DrawList, &drawFn);
 }
 
 void HandlePlayerInput()
 {   
     __HandleMovement();
     __HandleShoot();
+}
+
+
+static void __UpdateBullets()
+{
+    for(int i = myCol_VectorListCount(&__activeBullets) - 1; i > -1; --i)
+    {
+        Bullet_t* b;
+        if(!myCol_GetItemFromVectorList(&__activeBullets, i, &b))
+        {
+            TraceLog(LOG_ERROR, "%s: Trying to take a bullet from an ivalid index - %s#%d", __FUNCTION__, __FILE__, __LINE__);
+            continue;
+        }
+        
+        if(b->position.y < -100)
+        {
+            myCol_RemoveItemAtVectorList(&__activeBullets, i);
+            ReturnBullet(&__bQueue, b);
+            continue;
+        }
+        
+        b->position.y += b->speed * b->direction.y * GetFrameTime();
+    }
 }
 
 void UpdatePlayer()
@@ -175,12 +207,29 @@ void UpdatePlayer()
     playerBoxCollider.y = __playerPos.y;
 
     __elapsedFireRateTime -= GetFrameTime();
+    __UpdateBullets();
+}
 
+static void __DrawBullets()
+{
+    for(size_t i = 0; i < myCol_VectorListCount(&__activeBullets); ++i)
+    {
+        Bullet_t* b;
+        if(!myCol_GetItemFromVectorList(&__activeBullets, i, &b))
+        {
+            TraceLog(LOG_ERROR, "%s: Trying to take a bullet from an ivalid index - %s#%d", __FUNCTION__, __FILE__, __LINE__);
+            continue;
+        }
+
+        DrawSprite(b->sprite, b->position, 0, WHITE);
+    }
 }
 
 void DrawPlayer()
 {
     DrawSprite(__GetCurrentPlayerSprite(), __playerPos, 0, WHITE);
+    DrawPlayerCollider();
+    __DrawBullets();
 }
 
 void DrawPlayerCollider()
