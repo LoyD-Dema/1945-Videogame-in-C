@@ -93,13 +93,6 @@ size_t myCol_QueueCapacity(Queue_t* q)
 
 #pragma region VectorList 
 
-struct VectorList {
-    void* items;
-    size_t count;
-    size_t capacity;
-    size_t itemSize;
-};
-
 void myCol_CreateVectorList(size_t itemSize, VectorList_t* outV)
 {
     outV->capacity = 8;

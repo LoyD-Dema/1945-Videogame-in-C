@@ -25,7 +25,15 @@ size_t myCol_QueueCapacity(Queue_t* q);
 
 
 #pragma region VectorList
-typedef struct VectorList VectorList_t;
+
+
+typedef struct VectorList {
+    void* items;
+    size_t count;
+    size_t capacity;
+    size_t itemSize;
+}VectorList_t;
+
 void myCol_CreateVectorList(size_t itemSize, VectorList_t* outV);
 void myCol_AddToVectorList(VectorList_t* v, void* item);
 void myCol_RemoveItemFromVectorList(VectorList_t* v, void* item, int (*comparator)(void*, void*));
