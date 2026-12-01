@@ -88,3 +88,93 @@ size_t myCol_QueueCapacity(Queue_t* q)
 {
     return q->capacity;
 }
+
+#pragma endregion // Queue
+
+#pragma region VectorList 
+
+struct VectorList {
+    void* items;
+    size_t count;
+    size_t capacity;
+    size_t itemSize;
+};
+
+void myCol_CreateVectorList(size_t itemSize, VectorList_t* outV)
+{
+    outV->capacity = 8;
+    outV->itemSize = itemSize;
+    outV->count = 0;
+
+    outV->items = malloc(outV->capacity * outV->itemSize);
+}
+
+void myCol_AddToVectorList(VectorList_t* v, void* item)
+{
+    if(v->count == v->capacity)
+    {
+        // Vector is full
+        v->capacity *= 2;
+        v->items = realloc(v->items, v->capacity * v->itemSize);
+    }
+
+    memcpy((uint8_t*)v->items + v->count * v->itemSize, item, v->itemSize);
+    ++v->count;
+}
+
+void myCol_RemoveItemFromVectorList(VectorList_t* v, void* item, int (*comparator)(void*, void*))
+{
+    for(size_t i = 0; i < v->count; ++i)
+    {
+        void* itemI = (uint8_t*)v->items + v->itemSize * i;
+
+        if(comparator(itemI, item) == 0)
+        {
+            myCol_RemoveItemAtVectorList(v, i);
+            return;
+        }  
+    }
+}
+
+void myCol_RemoveItemAtVectorList(VectorList_t* v, size_t index)
+{
+    size_t last = v->count - 1;
+
+    if (index < last)
+        // Copy the last item to the index slot: index = 2 [A B C D E] -> [A B E D E]
+        memcpy((uint8_t*)v->items + index * v->itemSize,
+               (uint8_t*)v->items + last  * v->itemSize,
+               v->itemSize);
+
+    --v->count;
+}
+
+bool myCol_GetItemFromVectorList(VectorList_t* v, size_t index, void* outItem)
+{
+    if (index >= v->count)
+        return false;
+
+    memcpy(outItem, (uint8_t*)v->items + index * v->itemSize, v->itemSize);
+    return true;
+}
+
+void myCol_DestroyVectorList(VectorList_t* v)
+{
+    free(v->items);
+    v->items = NULL;
+    v->count = 0;
+    v->itemSize = 0;
+}
+
+size_t myCol_VectorListCount(VectorList_t* v)
+{
+    return v->count;
+}
+
+size_t myCol_VectorListCapacity(VectorList_t* v)
+{
+    return v->capacity;
+}
+
+
+#pragma endregion // VectorList

@@ -21,5 +21,23 @@ void myCol_DestroyQueue(Queue_t* q);
 
 size_t myCol_QueueCount(Queue_t* q);
 size_t myCol_QueueCapacity(Queue_t* q);
+#pragma endregion // Queue
+
+
+#pragma region VectorList
+typedef struct VectorList VectorList_t;
+void myCol_CreateVectorList(size_t itemSize, VectorList_t* outV);
+void myCol_AddToVectorList(VectorList_t* v, void* item);
+void myCol_RemoveItemFromVectorList(VectorList_t* v, void* item, int (*comparator)(void*, void*));
+void myCol_RemoveItemAtVectorList(VectorList_t* v, size_t index);
+bool myCol_GetItemFromVectorList(VectorList_t* v, size_t index, void* outItem);
+void myCol_DestroyVectorList(VectorList_t* v);
+
+size_t myCol_VectorListCount(VectorList_t* v);
+size_t myCol_VectorListCapacity(VectorList_t* v);
+
+
+#pragma endregion // VectorList
+
 
 #endif // MY_COLLECTION_H
