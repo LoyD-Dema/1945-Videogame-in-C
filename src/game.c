@@ -23,9 +23,10 @@ static void __Input()
 
 static void __Update()
 {
+    
     // SpriteHandler
     UpdateFrameCounter();
-
+    
     for(size_t i = 0; i < myCol_VectorListCount(&UpdateList); ++i)
     {
         UpdateFn_t fn;
@@ -34,9 +35,11 @@ static void __Update()
             fn();
         }
     } 
-
+    
     // Background
     UpdateBackground();
+    
+    CheckCollision();
 }
 
 static void __Draw()
@@ -69,6 +72,8 @@ void Init()
     myCol_CreateVectorList(sizeof(UpdateFn_t), &UpdateList);
     myCol_CreateVectorList(sizeof(UpdateFn_t), &DrawList);      // la signature per DrawList e UpdateList e' uguale
 
+    InitPhysic();
+
     // SpriteHandler
     InitSpriteHandler(0.15f);
     ChangeScale((Vector2){2.0f, 2.0f});
@@ -76,18 +81,15 @@ void Init()
     // Bullet
     InitBullet();
 
-    // Enemy
-    InitEnemy();
-
     // Player
     InitPlayer((Vector2){screenWidth * 0.5f, screenHeight - 350}, 250.0f, 
                 (Vector2){screenWidth * 0.5f - 100, 75});
+    // Enemy
+    InitEnemy();
+
 
     // Background
     InitBackground();
-
-    // UI
-    InitUI(playerHealth, playerLife);
     
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
 }

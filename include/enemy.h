@@ -4,12 +4,13 @@
 #include <stdbool.h>
 #include "raylib.h"
 #include "spriteHandler.h"
+#include "physic.h"
 
 typedef struct Enemy{
 
     Vector2 position;
     Sprite_t sprite;
-    Rectangle boxCollider;
+    BoxCollider_t enemyCollider;
     bool isActive;
 
 } Enemy_t;

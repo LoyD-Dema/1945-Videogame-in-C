@@ -3,6 +3,7 @@
 #include "bullet.h"
 #include "stdlib.h"
 #include "game.h"
+#include "UI.h"
 
 static char __currentSprite = 0;
 static float __playerSpeed;
@@ -11,19 +12,22 @@ static Vector2 __startPos;
 static Vector2 __velocity;
 static float __width;
 static float __height;
-static float __fireRate = 0.15f;
+static float __fireRate;
 static float __elapsedFireRateTime;
 static Vector2 __playerPos;
 static Queue_t __bQueue;
-static float __baseBulletDamage = 10;
-static float __baseBulletSpeed = 200;
+static float __baseBulletDamage;
+static float __baseBulletSpeed;
+
+static float __health;
+static char __life;
+static float __currentHealth;
+static float __currentLife;
 
 static VectorList_t __activeBullets;
 
 Sprite_t playerSprites[3];
-Rectangle playerBoxCollider;
-float playerHealth = 10.0f;
-char playerLife = 3;
+BoxCollider_t playerBoxCollider;
 unsigned int playerScore = 0;
 
 #pragma region Private Functions
@@ -61,6 +65,12 @@ static void __HandleMovement()
     __velocity = (Vector2){dir.x * __playerSpeed * dt, dir.y * __playerSpeed * dt};
 }
 
+static void __OnCollisionBullets(BoxCollider_t* self, BoxCollider_t* other)
+{
+    RemoveCollider(self);
+    ReturnBullet(&__bQueue, self->owner);
+}
+
 
 static void __Shoot()
 {
@@ -68,15 +78,16 @@ static void __Shoot()
     Bullet_t* b = NULL;
     if(!GetBullet(&__bQueue, &b))
     {
-        CreateBullet(&b, Player, __baseBulletDamage, __baseBulletSpeed);
+        CreateBullet(&b, Player, __baseBulletDamage, __baseBulletSpeed, __OnCollisionBullets);
+        AddCollider(&b->bulletCollider);
         b->isActive = true;
     }
 
     if(b != NULL)
     {
         b->position = (Vector2){__playerPos.x, __playerPos.y - 50};
-        b->boxCollider.x = __playerPos.x;
-        b->boxCollider.y = __playerPos.y;
+        b->bulletCollider.collider.x = __playerPos.x;
+        b->bulletCollider.collider.y = __playerPos.y;
         b->direction = (Vector2){0, -1};
         myCol_AddToVectorList(&__activeBullets, &b);
     }
@@ -130,10 +141,41 @@ Sprite_t __GetCurrentPlayerSprite()
     }
 }
 
+void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
+{
+    if(other->layer == LAYER_EnemyBullet)
+    {
+        Bullet_t* b = (Bullet_t*)other->owner;
+        __currentHealth -= b->baseDamage;
+
+        if(__currentHealth < 0)
+        {
+            __currentLife -= 1;
+            UpdateUIPlayerLife(__currentLife);
+            __currentHealth = __health;
+        }
+
+        UpdateUIPlayerHealth(__currentHealth);
+    }
+}
+
+
+
+
 #pragma endregion
 
 void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
 {
+
+    // Params
+    __health = 100;
+    __currentHealth = __health;
+    __life = 3;
+    __currentLife = __life;
+    __fireRate = 0.15f;
+    __baseBulletDamage = 10;
+    __baseBulletSpeed = 200;
+
 
     float width = 65;
     float height = 65;
@@ -151,15 +193,27 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     __playerPos = startPos;
     __playerSpeed = speed;    
     __confiens = confiens;
-    playerBoxCollider = (Rectangle){__playerPos.x, __playerPos.y, __width - 35, __height - 25};
+
+    // Collider
+    playerBoxCollider.collider = (Rectangle){__playerPos.x, __playerPos.y, __width - 35, __height - 25};
+    playerBoxCollider.layer = LAYER_Player;
+    playerBoxCollider.mask = LAYER_EnemyBullet;
+    playerBoxCollider.onHit = __OnCollision;
+    playerBoxCollider.owner = NULL;
+    playerBoxCollider.isActive = true;
+
+    float x = playerBoxCollider.collider.x - playerBoxCollider.collider.width; //* __GetCurrentPlayerSprite().pivot.x; 
+    float y = playerBoxCollider.collider.y - playerBoxCollider.collider.height; //* __GetCurrentPlayerSprite().pivot.y; 
+    TraceLog(LOG_INFO, "x: %f y: %f", x, y);
+
+    AddCollider(&playerBoxCollider);
 
 
     Bullet_t b;
     b.baseDamage = 10;
     b.speed = 450;
 
-    myCol_CreateQueue(sizeof(Bullet_t*), &__bQueue);
-    CreateBullets(&__bQueue, Player, __baseBulletDamage, __baseBulletSpeed);
+    CreateBullets(&__bQueue, Player, __baseBulletDamage, __baseBulletSpeed, __OnCollisionBullets);
 
     myCol_CreateVectorList(sizeof(Bullet_t*),&__activeBullets);
     UpdateFn_t updateFn = UpdatePlayer;
@@ -167,6 +221,10 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
 
     UpdateFn_t drawFn = DrawPlayer;
     myCol_AddToVectorList(&DrawList, &drawFn);
+
+
+    // UI
+    InitUI(__health, __life);
 }
 
 void HandlePlayerInput()
@@ -181,8 +239,8 @@ void UpdatePlayer()
     __ConfinePlayer();
 
     // Update boxCollider pod
-    playerBoxCollider.x = __playerPos.x;
-    playerBoxCollider.y = __playerPos.y;
+    playerBoxCollider.collider.x = __playerPos.x;
+    playerBoxCollider.collider.y = __playerPos.y;
 
     __elapsedFireRateTime -= GetFrameTime();
     UpdateBullets(&__activeBullets, &__bQueue);
@@ -199,12 +257,13 @@ void DrawPlayer()
 
 void DrawPlayerCollider()
 {
-    float x = playerBoxCollider.x - playerBoxCollider.width * __GetCurrentPlayerSprite().pivot.x; 
-    float y = playerBoxCollider.y - playerBoxCollider.height * __GetCurrentPlayerSprite().pivot.y; 
+    float x = playerBoxCollider.collider.x - playerBoxCollider.collider.width * 0.5f; 
+    float y = playerBoxCollider.collider.y - playerBoxCollider.collider.height *0.5f; 
+
     DrawRectangleLines(x, 
                        y, 
-                       playerBoxCollider.width, 
-                       playerBoxCollider.height, 
+                       playerBoxCollider.collider.width, 
+                       playerBoxCollider.collider.height, 
                        GREEN);
 }
 

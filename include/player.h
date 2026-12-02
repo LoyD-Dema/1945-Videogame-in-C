@@ -2,9 +2,10 @@
 #define PLAYER_H
 
 #include "spriteHandler.h"
+#include "physic.h"
 
 extern Sprite_t playerSprites[];
-extern Rectangle playerBoxCollider;
+extern BoxCollider_t playerBoxCollider;
 extern float playerHealth;
 extern char playerLife;
 extern unsigned int playerScore;

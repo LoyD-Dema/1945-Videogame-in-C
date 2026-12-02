@@ -21,6 +21,20 @@ static Sprite_t __GetBulletSprite(BulletType_t type)
 }
 
 
+void __DrawBulletCollider(Bullet_t* e)
+{
+
+        float x = e->bulletCollider.collider.x - e->bulletCollider.collider.width * 0.5f;
+        float y = e->bulletCollider.collider.y - e->bulletCollider.collider.height * 0.5f;
+
+        DrawRectangleLines(x,
+                           y,
+                            e->bulletCollider.collider.width,
+                            e->bulletCollider.collider.height,
+                            GREEN);
+}
+
+
 void InitBullet()
 {
     __playerBulletSprite = (Sprite_t){4, 202, 32, 32, CENTERED_PIVOT(32, 32)};
@@ -46,6 +60,7 @@ void UpdateBullets(VectorList_t* v, Queue_t* q)
         }
         
         b->position.y += b->speed * b->direction.y * GetFrameTime();
+        b->bulletCollider.collider.y = b->position.y; 
     }
 }
 
@@ -61,35 +76,47 @@ void DrawBullets(VectorList_t* v)
         }
 
         DrawSprite(b->sprite, b->position, 0, WHITE);
+        __DrawBulletCollider(b);
     }
 }
 
 // Queue
-void CreateBullets(Queue_t* q, BulletType_t type, float damage, float speed)
+void CreateBullets(Queue_t* q, BulletType_t type, float damage, float speed, OnCollisionFunc OnCollision)
 {
     myCol_CreateQueue(sizeof(Bullet_t*), q);
     
     for(int i = 0; i < myCol_QueueCapacity(q); ++i)
     {
         Bullet_t* b;
-        CreateBullet(&b, type, damage, speed);
+        CreateBullet(&b, type, damage, speed, OnCollision);
         myCol_Enqueue(q, &b);
     }
 }
 
-void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed)
+void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed, OnCollisionFunc OnCollision)
 {
     Bullet_t* b = (Bullet_t*)malloc(sizeof(Bullet_t));          // Non tanto cache friendly
     b->sprite = __GetBulletSprite(type);
     b->position = (Vector2){-100, 0}; 
-    b->boxCollider = (Rectangle){b->position.x,        
-                                b->position.y,
-                                b->sprite.width * GetScale().x,
-                                b->sprite.height * GetScale().y}; 
     b->baseDamage = damage;
     b->speed = speed;
     b->isActive = false;
     b->direction = (Vector2){0 ,0};
+
+
+    // Collider
+    b->bulletCollider.collider = (Rectangle){b->position.x,        
+                                             b->position.y,
+                                             (b->sprite.width - 10) * GetScale().x,
+                                             (b->sprite.height - 10) * GetScale().y}; 
+    b->bulletCollider.layer = type == Player ? LAYER_PlayerBullet : LAYER_EnemyBullet;
+    b->bulletCollider.mask = type == Player ? LAYER_Player | LAYER_PlayerBullet : LAYER_Enemy | LAYER_EnemyBullet;
+    b->bulletCollider.owner = b;
+    b->bulletCollider.onHit = OnCollision;
+    b->bulletCollider.isActive = false;
+
+    
+
     *outB = b;
 }
 
@@ -109,6 +136,8 @@ bool GetBullet(Queue_t* q, Bullet_t** outB)
 
     b->isActive = true;
     *outB = b;
+
+    AddCollider(&b->bulletCollider);
     return true;
 }
 
