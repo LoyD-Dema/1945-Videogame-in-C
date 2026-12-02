@@ -176,28 +176,6 @@ void HandlePlayerInput()
 }
 
 
-static void __UpdateBullets()
-{
-    for(int i = myCol_VectorListCount(&__activeBullets) - 1; i > -1; --i)
-    {
-        Bullet_t* b;
-        if(!myCol_GetItemFromVectorList(&__activeBullets, i, &b))
-        {
-            TraceLog(LOG_ERROR, "%s: Trying to take a bullet from an ivalid index - %s#%d", __FUNCTION__, __FILE__, __LINE__);
-            continue;
-        }
-        
-        if(b->position.y < -100)
-        {
-            myCol_RemoveItemAtVectorList(&__activeBullets, i);
-            ReturnBullet(&__bQueue, b);
-            continue;
-        }
-        
-        b->position.y += b->speed * b->direction.y * GetFrameTime();
-    }
-}
-
 void UpdatePlayer()
 {
     __ConfinePlayer();
@@ -207,36 +185,27 @@ void UpdatePlayer()
     playerBoxCollider.y = __playerPos.y;
 
     __elapsedFireRateTime -= GetFrameTime();
-    __UpdateBullets();
+    UpdateBullets(&__activeBullets, &__bQueue);
 }
 
-static void __DrawBullets()
-{
-    for(size_t i = 0; i < myCol_VectorListCount(&__activeBullets); ++i)
-    {
-        Bullet_t* b;
-        if(!myCol_GetItemFromVectorList(&__activeBullets, i, &b))
-        {
-            TraceLog(LOG_ERROR, "%s: Trying to take a bullet from an ivalid index - %s#%d", __FUNCTION__, __FILE__, __LINE__);
-            continue;
-        }
 
-        DrawSprite(b->sprite, b->position, 0, WHITE);
-    }
-}
 
 void DrawPlayer()
 {
     DrawSprite(__GetCurrentPlayerSprite(), __playerPos, 0, WHITE);
+    DrawBullets(&__activeBullets);
     DrawPlayerCollider();
-    __DrawBullets();
 }
 
 void DrawPlayerCollider()
 {
-    DrawRectangleLines(playerBoxCollider.x - playerBoxCollider.width * 0.5f, 
-                            playerBoxCollider.y - playerBoxCollider.height * 0.5f, 
-                            playerBoxCollider.width, playerBoxCollider.height, GREEN);
+    float x = playerBoxCollider.x - playerBoxCollider.width * __GetCurrentPlayerSprite().pivot.x; 
+    float y = playerBoxCollider.y - playerBoxCollider.height * __GetCurrentPlayerSprite().pivot.y; 
+    DrawRectangleLines(x, 
+                       y, 
+                       playerBoxCollider.width, 
+                       playerBoxCollider.height, 
+                       GREEN);
 }
 
 Vector2 GetPlayerPos()

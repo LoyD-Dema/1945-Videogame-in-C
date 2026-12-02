@@ -1,191 +1,202 @@
-// #include "enemy.h"
-// #include "stddef.h"
-// #include "bullet.h"
-// #include "spriteHandler.h"
+#include "enemy.h"
+#include "stddef.h"
+#include "bullet.h"
+#include "spriteHandler.h"
+#include "game.h"
+#include "stdlib.h"
 
 
-// /* Un tot numero di nemici deve spawnare in riga fuori dallo schermo
-//  * Scendo piano e appena superano lo 0(y) iniziano a sparare (Bullets from pool)
-//  * Quando muoino devono segnalare la morte al player e ritornare nella pool
-//  * Finche non muoino tutte i nemici non ne possono spawnare altri
-//  * POSSIBILE IMPLEMENTAZIONE: 
-//  * finche' non muino tutti, solo i nemici volanti (entrano, sparano ed escono) possono spawnare
-// */
+/* Un tot numero di nemici deve spawnare in riga fuori dallo schermo
+ * Scendo piano e appena superano lo 0(y) iniziano a sparare (Bullets from pool)
+ * Quando muoino devono segnalare la morte al player e ritornare nella pool
+ * Finche non muoino tutte i nemici non ne possono spawnare altri
+ * POSSIBILE IMPLEMENTAZIONE: 
+ * finche' non muino tutti, solo i nemici volanti (entrano, sparano ed escono) possono spawnare
+*/
 
-// static BulletQueue_t __bQueue; 
-// static EnemyQueue_t __eQueue;
-// static Enemy_t* __enemies[5];
-// static bool __areEnemiesSpawn;
-// static float __spawnRate;
-// static float __elapsedSpawRate;
-// static float __yPos;
-// static float __speed;
-// static float __fireRate;
-// static float __elapsedfireRate;
+// Collections
+static Queue_t __eQueue;
+static Queue_t __bQueue; 
+static VectorList_t __activeEnemies;
+static VectorList_t __activeBullets;
 
-// void InitEnemy()
-// {
+// Enemy params
+static float __yPos;
+static float __speed;
+static float __spawnRate;
+static float __elapsedSpawRate;
+static float __fireRate;
+static float __elapsedfireRate;
 
-//     __spawnRate = 1.5f;
-//     __elapsedSpawRate = __spawnRate;
-//     __areEnemiesSpawn = false;
-//     __fireRate = 0.8f;
-//     __elapsedfireRate = __fireRate;
-//     __yPos = -100;
-//     __speed = 100;
+// Bullets
+static float __baseBulletDamage;
+static float __baseBulleSpeed;
 
-//     Bullet_t b;
-//     b.baseDamage = 2;
-//     b.speed = -300;
-//     InitQueue(&__bQueue, Enemy, b);
-//     InitEnemyQueue(&__eQueue);
-// }
+// Enemies Group
+static int __numEnemiesGroup;
+static bool __areEnemiesSpawn;
 
-// void UpdateEnemy()
-// {
-//     if(__areEnemiesSpawn)
-//     {
-//         if(__yPos > 100)
-//         {
-//             __elapsedfireRate -= GetFrameTime();
 
-//             // Shoot
-//             if(__elapsedfireRate <= 0)
-//             {
-//                 __elapsedfireRate = __fireRate;
-//                 for(int i = 0; i < 5; ++i)
-//                 {
-//                     Bullet_t* b = Dequeue(&__bQueue); 
-//                     if(b != NULL)
-//                     {
+static void __CreateEnemy(Enemy_t** outE)
+{
+    Enemy_t* e = (Enemy_t*)malloc(sizeof(Enemy_t));          // Non tanto cache friendly
+    e->position = (Vector2){-100, 0};
+    e->sprite = (Sprite_t){4, 37, 32, 32, CENTERED_PIVOT(32, 32)};
+    e->boxCollider = (Rectangle){e->position.x, 
+                                e->position.y,
+                                e->sprite.width * GetScale().x,
+                                e->sprite.height * GetScale().y};
+    e->isActive = false;
+    *outE = e;
+}
 
-//                         b->position.x = __enemies[i]->position.x;
-//                         b->position.y = __enemies[i]->position.y + 20;
-//                         b->boxCollider.x = b->position.x;
-//                         b->boxCollider.y = b->position.y;
-//                         b->isActive = true;
-//                     }
-//                 }
-//             }
-//         }
-//         else
-//         {
-//             // Move
-//             __yPos += __speed * GetFrameTime();
-//             for(int i = 0; i < 5; ++i)
-//             {
-//                 __enemies[i]->position.y = __yPos;
-//                 __enemies[i]->boxCollider.y = __enemies[i]->position.y;
-//             }
-//         }
-//     }
-//     else
-//     {
-//         // Spawn
-//         for (int i = 0; i < 5; ++i)
-//         {
-//             __enemies[i] = DequeueEnemy(&__eQueue);
-//             __enemies[i]->isActive = true;
-//             __enemies[i]->position = (Vector2){200 + i * 100, __yPos};
-//             __enemies[i]->boxCollider.x = __enemies[i]->position.x;
-//             __enemies[i]->boxCollider.y = __enemies[i]->position.y;
-//         }
 
-//         __areEnemiesSpawn = true;
-//     }
-
-//     UpdateBullets(&__bQueue);
-// }
-
-// void DrawEnemy()
-// {
-//     for(int i = 0; i < __eQueue.size; ++i)
-//     {
-//         Enemy_t e = __eQueue.enemies[i];
-//         if(!e.isActive)
-//             continue;
-
-                
-//         DrawSprite(e.sprite, e.position, 0, WHITE);
-//     } 
-
-//     DrawBullets(&__bQueue);
-// }
-
-// void DrawEnemyCollider()
-// {
-//     for(int i = 0; i < __eQueue.size; ++i)
-//     {
-//         Enemy_t e = __eQueue.enemies[i];
-//         if(!e.isActive)
-//             continue;
-        
-//         float x = e.boxCollider.x - e.sprite.pivot.x;
-//         float y = e.boxCollider.y - e.sprite.pivot.y;
-
-//         DrawRectangleLines(e.boxCollider.x - e.sprite.pivot.x, 
-//                             e.boxCollider.y - e.sprite.pivot.y, 
-//                             e.boxCollider.width, 
-//                             e.boxCollider.height, 
-//                             GREEN);
-//     }
-
-//     DrawBulletsCollisionRect(&__bQueue);
-// }
-
-// // Queue
-// void InitEnemyQueue(EnemyQueue_t* q)
-// {
-//     q->head = 0;
-//     q->tail = 0;
-//     q->size = 0;
-
-//     for (int i = 0; i < MAX_SIZE; ++i)
-//     {
-//         Enemy_t e;
-//         e.sprite = (Sprite_t){4, 37, 32, 32, CENTERED_PIVOT(32, 32)};
-//         e.position = (Vector2){-100, 0};
-//         e.boxCollider = (Rectangle){e.position.x, 
-//                                     e.position.y, 
-//                                     (e.sprite.width) * GetScale().x,
-//                                     (e.sprite.height) * GetScale().y};
-//         e.isActive = false;
-//         q->enemies[i] = e;
-//         EnqueueEnemy(q, &q->enemies[i]);
-//     }
-// }
-
-// bool IsQueueEmpty(const EnemyQueue_t* q) 
-// {
-//     return q->size == 0;
-// }
-
-// bool IsQueueFull(const EnemyQueue_t* q) 
-// {
-//     return q->size == MAX_SIZE;
-// }
-
-// void EnqueueEnemy(EnemyQueue_t* q, Enemy_t* slot) 
-// {
+static void __CreateEnemies(Queue_t* q)
+{
+    myCol_CreateQueue(sizeof(Enemy_t*), q);
     
-//     if (IsQueueFull(q)) {
-//         return;
-//     }
+    for(int i = 0; i < myCol_QueueCapacity(q); ++i)
+    {
+        Enemy_t* e;
+        __CreateEnemy(&e);
+        myCol_Enqueue(q, &e);
+    }
+}
 
-//     q->slots[q->tail] = slot;
-//     q->tail = (q->tail + 1) % MAX_SIZE;
-//     q->size++;
-// }
 
-// Enemy_t* DequeueEnemy(EnemyQueue_t* q) 
-// {
-//     if (IsQueueEmpty(q)) {
-//         return NULL;
-//     }
 
-//     Enemy_t* slot = &(q->enemies[q->head]);
-//     q->head = (q->head + 1) % MAX_SIZE;
-//     q->size--;
 
-//     return slot;
-// }
+void InitEnemy()
+{
+    __spawnRate = 1.5f;
+    __elapsedSpawRate = __spawnRate;
+    __areEnemiesSpawn = false;
+    __fireRate = 0.8f;
+    __elapsedfireRate = __fireRate;
+    __yPos = -100;
+    __speed = 100;
+
+
+    __baseBulletDamage = 2;
+    __baseBulleSpeed = 150;
+
+
+
+    __numEnemiesGroup = 5;
+    
+    CreateBullets(&__bQueue, Enemy, __baseBulletDamage, __baseBulleSpeed);
+    __CreateEnemies(&__eQueue);
+    myCol_CreateVectorList(sizeof(Enemy_t*), &__activeEnemies);
+    myCol_CreateVectorList(sizeof(Bullet_t*), &__activeBullets);
+
+    UpdateFn_t updateFn = UpdateEnemy;
+    myCol_AddToVectorList(&UpdateList, &updateFn);
+
+    UpdateFn_t drawFn = DrawEnemy;
+    myCol_AddToVectorList(&DrawList, &drawFn);
+}
+
+void UpdateEnemy()
+{
+    if(__areEnemiesSpawn)
+    {
+        if(__yPos > 100)
+        {
+            __elapsedfireRate -= GetFrameTime();
+
+            // Shoot
+            if(__elapsedfireRate <= 0)
+            {
+                __elapsedfireRate = __fireRate;
+                for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+                {
+                    Enemy_t* e;
+                    myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
+                    Bullet_t* b;
+                    if(!GetBullet(&__bQueue, &b))
+                    {
+                        CreateBullet(&b, Enemy, __baseBulletDamage, __baseBulleSpeed);
+                        b->isActive = true;
+                    } 
+                    if(b != NULL)
+                    {
+                        b->position.x = e->position.x;
+                        b->position.y = e->position.y + 20;
+                        b->boxCollider.x = b->position.x;
+                        b->boxCollider.y = b->position.y;
+                        b->direction = (Vector2){0, 1};
+
+                        myCol_AddToVectorList(&__activeBullets, &b);
+                    }
+                }
+            }
+        }
+        else
+        {
+            // Move
+            __yPos += __speed * GetFrameTime();
+            for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+            {
+                Enemy_t* e;
+                myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
+                e->position.y = __yPos;
+                e->boxCollider.y = e->position.y;
+            }
+        }
+    }
+    else
+    {
+
+        //float startXPos = screenWidth * 0.5f - 32 * GetScale().x *
+
+        // Spawn
+        for (int i = 0; i < __numEnemiesGroup; ++i)
+        {
+            Enemy_t* e;
+            if(!myCol_Dequeue(&__eQueue, &e))
+            {
+                TraceLog(LOG_ERROR, "%s: No enemy do take", __FUNCTION__, __FILE__, __LINE__);
+                exit(-1);
+            }
+
+            e->isActive = true;
+            e->position = (Vector2){200 + i * 100, __yPos};
+            e->boxCollider.x = e->position.x;
+            e->boxCollider.y = e->position.y;
+            myCol_AddToVectorList(&__activeEnemies, &e);
+            
+        }
+
+        __areEnemiesSpawn = true;
+    }
+
+    UpdateBullets(&__activeBullets, &__bQueue);
+}
+
+void DrawEnemy()
+{
+    for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+    {
+        Enemy_t* e;
+        myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
+        if(!e->isActive)
+            continue;
+
+        DrawSprite(e->sprite, e->position, 0, WHITE);
+        DrawEnemyCollider(e);
+    } 
+
+    DrawBullets(&__activeBullets);
+}
+
+void DrawEnemyCollider(Enemy_t* e)
+{
+        float x = e->boxCollider.x - e->sprite.width *  e->sprite.pivot.x;
+        float y = e->boxCollider.y - e->sprite.height * e->sprite.pivot.y;
+
+        DrawRectangleLines(x,
+                           y,
+                            e->boxCollider.width,
+                            e->boxCollider.height,
+                            GREEN);
+}

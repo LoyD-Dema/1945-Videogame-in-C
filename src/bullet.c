@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <game.h>
 
 static Sprite_t __playerBulletSprite;
 static Sprite_t __enmyBulletSprite;
@@ -26,6 +27,43 @@ void InitBullet()
     __enmyBulletSprite = (Sprite_t){268, 169, 32, 32, CENTERED_PIVOT(32, 32)};
 }
 
+void UpdateBullets(VectorList_t* v, Queue_t* q)
+{
+    for(int i = myCol_VectorListCount(v) - 1; i > -1; --i)
+    {
+        Bullet_t* b;
+        if(!myCol_GetItemFromVectorList(v, i, &b))
+        {
+            TraceLog(LOG_ERROR, "%s: Trying to take a bullet from an ivalid index - %s#%d", __FUNCTION__, __FILE__, __LINE__);
+            continue;
+        }
+        
+        if(b->position.y < -100 || b->position.y > screenHeight + 100)
+        {
+            myCol_RemoveItemAtVectorList(v, i);
+            ReturnBullet(q, b);
+            continue;
+        }
+        
+        b->position.y += b->speed * b->direction.y * GetFrameTime();
+    }
+}
+
+void DrawBullets(VectorList_t* v)
+{
+    for(size_t i = 0; i < myCol_VectorListCount(v); ++i)
+    {
+        Bullet_t* b;
+        if(!myCol_GetItemFromVectorList(v, i, &b))
+        {
+            TraceLog(LOG_ERROR, "%s: Trying to take a bullet from an ivalid index - %s#%d", __FUNCTION__, __FILE__, __LINE__);
+            continue;
+        }
+
+        DrawSprite(b->sprite, b->position, 0, WHITE);
+    }
+}
+
 // Queue
 void CreateBullets(Queue_t* q, BulletType_t type, float damage, float speed)
 {
@@ -41,7 +79,6 @@ void CreateBullets(Queue_t* q, BulletType_t type, float damage, float speed)
 
 void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed)
 {
-    TraceLog(LOG_INFO, "Creando un bullet");
     Bullet_t* b = (Bullet_t*)malloc(sizeof(Bullet_t));          // Non tanto cache friendly
     b->sprite = __GetBulletSprite(type);
     b->position = (Vector2){-100, 0}; 

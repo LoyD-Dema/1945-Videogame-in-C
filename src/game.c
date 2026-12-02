@@ -35,12 +35,6 @@ static void __Update()
         }
     } 
 
-    // Enemy
-    //UpdateEnemy();
-
-    // Player
-    //UpdatePlayer();
-
     // Background
     UpdateBackground();
 }
@@ -60,9 +54,6 @@ static void __Draw()
             fn();
         }
     } 
-
-    // Enemy
-    //DrawEnemy();
     
     // UI
     DrawUI(screenWidth, screenHeight);
@@ -86,7 +77,7 @@ void Init()
     InitBullet();
 
     // Enemy
-    //InitEnemy();
+    InitEnemy();
 
     // Player
     InitPlayer((Vector2){screenWidth * 0.5f, screenHeight - 350}, 250.0f, 

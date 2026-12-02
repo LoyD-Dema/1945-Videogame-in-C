@@ -21,6 +21,8 @@ typedef struct Bullet {
 } Bullet_t;                 // 65 -> 68
 
 void InitBullet();
+void UpdateBullets(VectorList_t* v, Queue_t* q);
+void DrawBullets(VectorList_t* v);
 
 // Queue
 void CreateBullets(Queue_t* q,  BulletType_t type, float damage, float speed);
