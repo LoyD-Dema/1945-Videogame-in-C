@@ -86,7 +86,6 @@ void CheckCollision()
             if (!CheckCollisionRecs(a->collider, b->collider))
                 continue;
             
-            TraceLog(LOG_WARNING, "Colliso");
             if (aWantsB && a->onHit)
             a->onHit(a, b);
 
