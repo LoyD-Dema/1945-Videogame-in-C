@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include "raylib.h"
 
 
 #pragma region Queue
@@ -115,13 +116,14 @@ void myCol_AddToVectorList(VectorList_t* v, void* item)
     ++v->count;
 }
 
-void myCol_RemoveItemFromVectorList(VectorList_t* v, void* item, int (*comparator)(void*, void*))
+void myCol_RemoveItemFromVectorList(VectorList_t* v, void* item, bool (*comparator)(const void*, const void*))
 {
     for(size_t i = 0; i < v->count; ++i)
     {
         void* itemI = (uint8_t*)v->items + v->itemSize * i;
+        myCol_GetItemFromVectorList(v, i, &itemI);
 
-        if(comparator(itemI, item) == 0)
+        if(comparator(itemI, item))
         {
             myCol_RemoveItemAtVectorList(v, i);
             return;

@@ -31,6 +31,7 @@ void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed,
 void ReturnBullet(Queue_t* q, Bullet_t* b);
 bool GetBullet(Queue_t* q, Bullet_t** outB);
 void DestroyBullets(Queue_t* q);
+bool CompareTwoBullets(const void* b1, const void* b2);
 
 
 #endif // BULLET_H

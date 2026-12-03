@@ -6,6 +6,12 @@
 #include <stdint.h>
 #include "raylib.h"
 
+
+#define SET_COLLIDER_POS(boxCollider, posistion) \
+boxCollider.collider.x = posistion.x - boxCollider.collider.width * boxCollider.offset.x; \
+boxCollider.collider.y = posistion.y - boxCollider.collider.height * boxCollider.offset.y;
+
+
 typedef enum CollisionLayer
 {
     LAYER_None          = 0,
@@ -20,7 +26,8 @@ typedef void (*OnCollisionFunc)(BoxCollider_t* self, BoxCollider_t* other);
 
 struct BoxCollider
 {
-    Rectangle collider;     
+    Rectangle collider;
+    Vector2 offset;     
     CollisionLayer_t layer; 
     uint32_t mask;   
     OnCollisionFunc onHit;   

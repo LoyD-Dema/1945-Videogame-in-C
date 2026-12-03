@@ -68,6 +68,7 @@ static void __HandleMovement()
 static void __OnCollisionBullets(BoxCollider_t* self, BoxCollider_t* other)
 {
     RemoveCollider(self);
+    myCol_RemoveItemFromVectorList(&__activeBullets, self->owner, CompareTwoBullets);
     ReturnBullet(&__bQueue, self->owner);
 }
 
@@ -82,12 +83,11 @@ static void __Shoot()
         AddCollider(&b->bulletCollider);
         b->isActive = true;
     }
-
+    
     if(b != NULL)
     {
         b->position = (Vector2){__playerPos.x, __playerPos.y - 50};
-        b->bulletCollider.collider.x = __playerPos.x;
-        b->bulletCollider.collider.y = __playerPos.y;
+        SET_COLLIDER_POS(b->bulletCollider, b->position)
         b->direction = (Vector2){0, -1};
         myCol_AddToVectorList(&__activeBullets, &b);
     }
@@ -195,7 +195,9 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     __confiens = confiens;
 
     // Collider
-    playerBoxCollider.collider = (Rectangle){__playerPos.x, __playerPos.y, __width - 35, __height - 25};
+    playerBoxCollider.offset = __GetCurrentPlayerSprite().pivot;
+    playerBoxCollider.collider = (Rectangle){0, 0, __width - 35, __height - 25};
+    SET_COLLIDER_POS(playerBoxCollider, __playerPos)
     playerBoxCollider.layer = LAYER_Player;
     playerBoxCollider.mask = LAYER_EnemyBullet;
     playerBoxCollider.onHit = __OnCollision;
@@ -238,9 +240,8 @@ void UpdatePlayer()
 {
     __ConfinePlayer();
 
-    // Update boxCollider pod
-    playerBoxCollider.collider.x = __playerPos.x;
-    playerBoxCollider.collider.y = __playerPos.y;
+    // Update boxCollider
+    SET_COLLIDER_POS(playerBoxCollider, __playerPos);
 
     __elapsedFireRateTime -= GetFrameTime();
     UpdateBullets(&__activeBullets, &__bQueue);
@@ -257,11 +258,8 @@ void DrawPlayer()
 
 void DrawPlayerCollider()
 {
-    float x = playerBoxCollider.collider.x - playerBoxCollider.collider.width * 0.5f; 
-    float y = playerBoxCollider.collider.y - playerBoxCollider.collider.height *0.5f; 
-
-    DrawRectangleLines(x, 
-                       y, 
+    DrawRectangleLines( playerBoxCollider.collider.x, 
+                        playerBoxCollider.collider.y, 
                        playerBoxCollider.collider.width, 
                        playerBoxCollider.collider.height, 
                        GREEN);

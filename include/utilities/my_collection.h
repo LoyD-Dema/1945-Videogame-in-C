@@ -36,7 +36,7 @@ typedef struct VectorList {
 
 void myCol_CreateVectorList(size_t itemSize, VectorList_t* outV);
 void myCol_AddToVectorList(VectorList_t* v, void* item);
-void myCol_RemoveItemFromVectorList(VectorList_t* v, void* item, int (*comparator)(void*, void*));
+void myCol_RemoveItemFromVectorList(VectorList_t* v, void* item, bool (*comparator)(const void*, const void*));
 void myCol_RemoveItemAtVectorList(VectorList_t* v, size_t index);
 bool myCol_GetItemFromVectorList(VectorList_t* v, size_t index, void* outItem);
 void myCol_DestroyVectorList(VectorList_t* v);

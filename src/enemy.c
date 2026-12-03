@@ -34,12 +34,34 @@ static float __baseBulleSpeed;
 
 // Enemies Group
 static int __numEnemiesGroup;
-static bool __areEnemiesSpawn;
+static bool __areEnemiesSpawned;
+static int __enemiesAlive;
 
+static bool __CompareTwoEnemy(const void* e1, const void* e2)
+{
+    Enemy_t* a = (Enemy_t*)e1;
+    Enemy_t* b = (Enemy_t*)e2;
+    return a == b;
+}
 
+static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
+{
+    RemoveCollider(self);
+    myCol_RemoveItemFromVectorList(&__activeEnemies, self->owner, __CompareTwoEnemy);
+    Enemy_t* e = (Enemy_t*)self->owner;
+    e->isActive = false;
+    myCol_Enqueue(&__eQueue, &self->owner);
+
+    if(--__enemiesAlive == 0)
+    { 
+        __areEnemiesSpawned = false;
+        __yPos = -100;
+    }
+}
 static void __OnCollisionBullets(BoxCollider_t* self, BoxCollider_t* other)
 {
     RemoveCollider(self);
+    myCol_RemoveItemFromVectorList(&__activeBullets, self->owner, CompareTwoBullets);
     ReturnBullet(&__bQueue, self->owner);
 }
 
@@ -49,10 +71,14 @@ static void __CreateEnemy(Enemy_t** outE)
     Enemy_t* e = (Enemy_t*)malloc(sizeof(Enemy_t));          // Non tanto cache friendly
     e->position = (Vector2){-100, 0};
     e->sprite = (Sprite_t){4, 37, 32, 32, CENTERED_PIVOT};
-    e->enemyCollider.collider = (Rectangle){e->position.x, 
-                                e->position.y,
-                                e->sprite.width * GetScale().x,
-                                e->sprite.height * GetScale().y};
+    e->enemyCollider.offset = e->sprite.pivot;
+    e->enemyCollider.collider = (Rectangle){0, 0, e->sprite.width * GetScale().x, e->sprite.height * GetScale().y};
+    SET_COLLIDER_POS(e->enemyCollider, e->position);
+    e->enemyCollider.layer = LAYER_Enemy;
+    e->enemyCollider.mask = LAYER_PlayerBullet;
+    e->enemyCollider.owner = e;
+    e->enemyCollider.onHit = __OnCollision;
+
     e->isActive = false;
     *outE = e;
 }
@@ -77,17 +103,14 @@ void InitEnemy()
 {
     __spawnRate = 1.5f;
     __elapsedSpawRate = __spawnRate;
-    __areEnemiesSpawn = false;
+    __areEnemiesSpawned = false;
     __fireRate = 0.8f;
     __elapsedfireRate = __fireRate;
     __yPos = -100;
     __speed = 100;
 
-
     __baseBulletDamage = 2;
     __baseBulleSpeed = 150;
-
-
 
     __numEnemiesGroup = 5;
     
@@ -105,7 +128,7 @@ void InitEnemy()
 
 void UpdateEnemy()
 {
-    if(__areEnemiesSpawn)
+    if(__areEnemiesSpawned)
     {
         if(__yPos > 100)
         {
@@ -129,8 +152,7 @@ void UpdateEnemy()
                     {
                         b->position.x = e->position.x;
                         b->position.y = e->position.y + 20;
-                        b->bulletCollider.collider.x = b->position.x;
-                        b->bulletCollider.collider.y = b->position.y;
+                        SET_COLLIDER_POS(b->bulletCollider, b->position)
                         b->direction = (Vector2){0, 1};
 
                         myCol_AddToVectorList(&__activeBullets, &b);
@@ -147,35 +169,40 @@ void UpdateEnemy()
                 Enemy_t* e;
                 myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
                 e->position.y = __yPos;
-                e->enemyCollider.collider.y = e->position.y;
+                SET_COLLIDER_POS(e->enemyCollider, e->position)
+
+                if(__yPos > 100)
+                {
+                    AddCollider(&e->enemyCollider);
+                }
             }
         }
     }
     else
     {
-
+        
         //float startXPos = screenWidth * 0.5f - 32 * GetScale().x *
-
+        
         // Spawn
         for (int i = 0; i < __numEnemiesGroup; ++i)
         {
-            Enemy_t* e;
+            Enemy_t* e = NULL;
             if(!myCol_Dequeue(&__eQueue, &e))
             {
-                TraceLog(LOG_ERROR, "%s: No enemy do take", __FUNCTION__, __FILE__, __LINE__);
-                exit(-1);
+                __CreateEnemy(&e);
             }
-
+            char* s = e == NULL ? "YES" : "NO";
+            TraceLog(LOG_WARNING, "NULL_%d: %p ", i, e);
             e->isActive = true;
             e->position = (Vector2){200 + i * 100, __yPos};
-            e->enemyCollider.collider.x = e->position.x;
-            e->enemyCollider.collider.y = e->position.y;
+            SET_COLLIDER_POS(e->enemyCollider, e->position)
             myCol_AddToVectorList(&__activeEnemies, &e);
             
         }
 
-        __areEnemiesSpawn = true;
-    }
+        __areEnemiesSpawned = true;
+        __enemiesAlive = __numEnemiesGroup;
+    }   
 
     UpdateBullets(&__activeBullets, &__bQueue);
 }
@@ -198,11 +225,8 @@ void DrawEnemy()
 
 void DrawEnemyCollider(Enemy_t* e)
 {
-        float x = e->enemyCollider.collider.x - e->enemyCollider.collider.width *  0.5f;
-        float y = e->enemyCollider.collider.y - e->enemyCollider.collider.height * 0.5f;
-
-        DrawRectangleLines(x,
-                           y,
+        DrawRectangleLines( e->enemyCollider.collider.x,
+                            e->enemyCollider.collider.y,
                             e->enemyCollider.collider.width,
                             e->enemyCollider.collider.height,
                             GREEN);
