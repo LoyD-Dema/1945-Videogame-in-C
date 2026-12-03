@@ -185,9 +185,9 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     __elapsedFireRateTime = 0;
 
 
-    playerSprites[0] =  (Sprite_t){ 301, 103, width, height, CENTERED_PIVOT(width , height)};
-    playerSprites[1] =  (Sprite_t){ 301, 169, width, height, CENTERED_PIVOT(width , height)};
-    playerSprites[2] =  (Sprite_t){ 301, 235, width, height, CENTERED_PIVOT(width , height)};   
+    playerSprites[0] =  (Sprite_t){ 301, 103, width, height, CENTERED_PIVOT};
+    playerSprites[1] =  (Sprite_t){ 301, 169, width, height, CENTERED_PIVOT};
+    playerSprites[2] =  (Sprite_t){ 301, 235, width, height, CENTERED_PIVOT};   
 
     __startPos = startPos;
     __playerPos = startPos;

@@ -48,7 +48,7 @@ static void __CreateEnemy(Enemy_t** outE)
 {
     Enemy_t* e = (Enemy_t*)malloc(sizeof(Enemy_t));          // Non tanto cache friendly
     e->position = (Vector2){-100, 0};
-    e->sprite = (Sprite_t){4, 37, 32, 32, CENTERED_PIVOT(32, 32)};
+    e->sprite = (Sprite_t){4, 37, 32, 32, CENTERED_PIVOT};
     e->enemyCollider.collider = (Rectangle){e->position.x, 
                                 e->position.y,
                                 e->sprite.width * GetScale().x,

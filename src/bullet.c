@@ -37,8 +37,8 @@ void __DrawBulletCollider(Bullet_t* e)
 
 void InitBullet()
 {
-    __playerBulletSprite = (Sprite_t){4, 202, 32, 32, CENTERED_PIVOT(32, 32)};
-    __enmyBulletSprite = (Sprite_t){268, 169, 32, 32, CENTERED_PIVOT(32, 32)};
+    __playerBulletSprite = (Sprite_t){4, 202, 32, 32, CENTERED_PIVOT};
+    __enmyBulletSprite = (Sprite_t){268, 169, 32, 32, CENTERED_PIVOT};
 }
 
 void UpdateBullets(VectorList_t* v, Queue_t* q)

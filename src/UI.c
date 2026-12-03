@@ -42,17 +42,17 @@ static Vector3 __VectorLerp(Vector3 a, Vector3 b, float t)
 
 void DrawUI(float wWidth, float wHeight)
 {
-    __backgroudSprite.pivot = BOTTOM_LEFT_PIVOT(32 * 3);
-    DrawSpriteScaled(__backgroudSprite, (Vector2){0, wHeight}, (Vector2){20, 3} , 0, DARKGRAY);
+    __backgroudSprite.pivot = BOTTOM_LEFT_PIVOT;
+    DrawSpriteScaled(__backgroudSprite, (Vector2){0, wHeight}, (Vector2){20, 3}, 0, DARKGRAY);
 
     DrawSprite(__splashImageSprite, (Vector2){wWidth - 25, wHeight - 25}, 0, BLACK);    // Shadow for the splashImage
     DrawSprite(__splashImageSprite, (Vector2){wWidth - 30, wHeight - 30}, 0, WHITE);
     __DrawLife(wHeight);
     
-    __backgroudSprite.pivot = BOTTOM_LEFT_PIVOT(32 * 0.4f);
+    __backgroudSprite.pivot = BOTTOM_LEFT_PIVOT;
     DrawSpriteScaled(__backgroudSprite, (Vector2){20, wHeight - 30}, (Vector2){4, 0.4f} , 0, BLACK);
     
-    __backgroudSprite.pivot = BOTTOM_LEFT_PIVOT(32 * 0.4f);
+    __backgroudSprite.pivot = BOTTOM_LEFT_PIVOT;
     DrawSpriteScaled(__backgroudSprite, (Vector2){20, wHeight - 30}, (Vector2){4 * __playerHealth, 0.4f} , 0, __healthBarColor);
 
     DrawSprite(__healthBarOutlineSprite, (Vector2){20, wHeight - 30}, 0, WHITE);
@@ -63,10 +63,10 @@ void DrawUI(float wWidth, float wHeight)
 void InitUI(float maxPlayerHealth, char maxLife)
 {
     // Sprites
-    __backgroudSprite = (Sprite_t){433, 367, 32, 32, BOTTOM_LEFT_PIVOT(32 * 3.0f)};
-    __splashImageSprite = (Sprite_t){703, 404, 115, 58, BOTTOM_RIGHT_PIVOT(115, 58)};
-    __healthBarOutlineSprite = (Sprite_t){372, 211, 130, 14, BOTTOM_LEFT_PIVOT(14)};
-    __lifeSprite = (Sprite_t){136, 202, 32, 32, BOTTOM_LEFT_PIVOT(32)};
+    __backgroudSprite = (Sprite_t){433, 367, 32, 32, BOTTOM_LEFT_PIVOT};
+    __splashImageSprite = (Sprite_t){703, 404, 115, 58, BOTTOM_RIGHT_PIVOT};
+    __healthBarOutlineSprite = (Sprite_t){372, 211, 130, 14, BOTTOM_LEFT_PIVOT};
+    __lifeSprite = (Sprite_t){136, 202, 32, 32, BOTTOM_LEFT_PIVOT};
 
     __maxPlayerHealth = maxPlayerHealth;
     __maxPlayerLife = maxLife;

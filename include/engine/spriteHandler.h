@@ -4,11 +4,11 @@
 #include "raylib.h"
 
 
-#define CENTERED_PIVOT(w, h) ((Vector2){w * GetScale().x * 0.5f, h * GetScale().y * 0.5f})
-#define TOP_LEFT_PIVOT ((Vector2){0, 0})
-#define MIDDLE_LEFT_PIVOT(h) ((Vector2){0, h * GetScale().y * 0.5f})
-#define BOTTOM_LEFT_PIVOT(h) ((Vector2){0, h * GetScale().y})
-#define BOTTOM_RIGHT_PIVOT(w, h) ((Vector2){w * GetScale().x, h* GetScale().y})
+#define CENTERED_PIVOT      ((Vector2){0.5f, 0.5f})
+#define TOP_LEFT_PIVOT      ((Vector2){0, 0})
+#define MIDDLE_LEFT_PIVOT   ((Vector2){0, 0.5f})
+#define BOTTOM_LEFT_PIVOT   ((Vector2){0, 1})
+#define BOTTOM_RIGHT_PIVOT  ((Vector2){1, 1})
 
 
 typedef struct Sprite {

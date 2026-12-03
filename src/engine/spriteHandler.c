@@ -27,16 +27,22 @@ void UpdateFrameCounter()
 
 void DrawSprite(Sprite_t sprite, Vector2 position, float rotation, Color color)
 {
-    DrawTexturePro(__atlas, (Rectangle){sprite.x, sprite.y,sprite.width, sprite.height}, 
-                            (Rectangle){position.x, position.y, sprite.width * __xScale, sprite.height * __yScale}, 
-                            sprite.pivot, rotation, color); 
+    DrawTexturePro(__atlas, 
+                    (Rectangle){sprite.x, sprite.y,sprite.width, sprite.height}, 
+                    (Rectangle){position.x, position.y, sprite.width * __xScale, sprite.height * __yScale}, 
+                    (Vector2){sprite.width * __xScale * sprite.pivot.x, sprite.height * __yScale * sprite.pivot.y},
+                    rotation, 
+                    color); 
 }
 
 void DrawSpriteScaled(Sprite_t sprite, Vector2 position, Vector2 scale, float rotation, Color color)
 {
-    DrawTexturePro(__atlas, (Rectangle){sprite.x, sprite.y,sprite.width, sprite.height}, 
-                            (Rectangle){position.x, position.y, sprite.width * __xScale * scale.x, sprite.height * __yScale * scale.y}, 
-                            sprite.pivot, rotation, color); 
+    DrawTexturePro(__atlas, 
+                    (Rectangle){sprite.x, sprite.y,sprite.width, sprite.height}, 
+                    (Rectangle){position.x, position.y, sprite.width * __xScale * scale.x, sprite.height * __yScale * scale.y}, 
+                    (Vector2){sprite.width * __xScale * scale.x * sprite.pivot.x, sprite.height * __yScale * scale.y * sprite.pivot.y}, 
+                    rotation, 
+                    color); 
 }
 
 void ChangeScale(Vector2 scale)
