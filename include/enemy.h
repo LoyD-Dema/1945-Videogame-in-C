@@ -13,6 +13,8 @@ typedef struct Enemy{
     BoxCollider_t enemyCollider;
     bool isActive;
     uint32_t score;
+    Color color;
+    bool isInvicible;
 
 } Enemy_t;
 

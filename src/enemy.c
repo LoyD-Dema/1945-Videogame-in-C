@@ -1,9 +1,11 @@
 #include "enemy.h"
-#include "stddef.h"
+#include <stddef.h>
 #include "bullet.h"
 #include "spriteHandler.h"
 #include "game.h"
-#include "stdlib.h"
+#include <stdlib.h>
+#include <math.h>
+
 
 
 /* Un tot numero di nemici deve spawnare in riga fuori dallo schermo
@@ -27,6 +29,7 @@ static float __spawnRate;
 static float __elapsedSpawRate;
 static float __fireRate;
 static float __elapsedfireRate;
+static Color __enemyColor;
 
 // Bullets
 static float __baseBulletDamage;
@@ -36,6 +39,7 @@ static float __baseBulleSpeed;
 static int __numEnemiesGroup;
 static bool __areEnemiesSpawned;
 static int __enemiesAlive;
+static float __yPosToReach;
 
 static bool __CompareTwoEnemy(const void* e1, const void* e2)
 {
@@ -48,13 +52,16 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
 {
 
     // Enemy hitted
-    OnEnemyDie(self->owner);
 
-    RemoveCollider(self);
-    myCol_RemoveItemFromVectorList(&__activeEnemies, self->owner, __CompareTwoEnemy);
     Enemy_t* e = (Enemy_t*)self->owner;
+    if(e->isInvicible)
+        return;
+
+    OnEnemyDie(e);
+    RemoveCollider(self);
+    myCol_RemoveItemFromVectorList(&__activeEnemies, e, __CompareTwoEnemy);
     e->isActive = false;
-    myCol_Enqueue(&__eQueue, &self->owner);
+    myCol_Enqueue(&__eQueue, &e);
 
     if(--__enemiesAlive == 0)
     { 
@@ -116,10 +123,11 @@ void InitEnemy()
     __yPos = -100;
     __speed = 100;
 
-    __baseBulletDamage = 2;
-    __baseBulleSpeed = 150;
+    __baseBulletDamage = 15;
+    __baseBulleSpeed = 250;
 
-    __numEnemiesGroup = 1;
+    __numEnemiesGroup = 5;
+    __yPosToReach = 100;
     
     CreateBullets(&__bQueue, Enemy, __baseBulletDamage, __baseBulleSpeed, __OnCollisionBullets);
     __CreateEnemies(&__eQueue);
@@ -137,7 +145,7 @@ void UpdateEnemy()
 {
     if(__areEnemiesSpawned)
     {
-        if(__yPos > 100)
+        if(__yPos > __yPosToReach)
         {
             __elapsedfireRate -= GetFrameTime();
 
@@ -178,9 +186,13 @@ void UpdateEnemy()
                 e->position.y = __yPos;
                 SET_COLLIDER_POS(e->enemyCollider, e->position)
 
-                if(__yPos > 100)
+                float a = sinf(GetTime() * 1000 * GetFrameTime()) * 80 + 125;
+                e->color = (Color){ 255, 255, 255, (uint8_t)a};
+
+                if(__yPos > __yPosToReach)
                 {
-                    AddCollider(&e->enemyCollider);
+                    e->color = WHITE;
+                    e->isInvicible = false;
                 }
             }
         }
@@ -204,6 +216,7 @@ void UpdateEnemy()
             e->position = (Vector2){200 + i * 100, __yPos};
             SET_COLLIDER_POS(e->enemyCollider, e->position)
             myCol_AddToVectorList(&__activeEnemies, &e);
+            AddCollider(&e->enemyCollider);
             
         }
 
@@ -223,7 +236,7 @@ void DrawEnemy()
         if(!e->isActive)
             continue;
 
-        DrawSprite(e->sprite, e->position, 0, WHITE);
+        DrawSprite(e->sprite, e->position, 0, e->color);
         DrawEnemyCollider(e);
     } 
 

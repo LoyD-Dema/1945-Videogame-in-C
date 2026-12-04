@@ -6,25 +6,28 @@
 #include "UI.h"
 
 static char __currentSprite = 0;
-static float __playerSpeed;
 static Vector2 __confiens;
 static Vector2 __startPos;
 static Vector2 __velocity;
-static float __width;
-static float __height;
-static float __fireRate;
-static float __elapsedFireRateTime;
 static Vector2 __playerPos;
-static Queue_t __bQueue;
+
 static float __baseBulletDamage;
 static float __baseBulletSpeed;
 
 static float __health;
 static char __life;
+static float __playerSpeed;
 static float __currentHealth;
 static float __currentLife;
+static float __fireRate;
+static float __elapsedFireRateTime;
 static uint32_t __playerScore;
+static Color __color;
+static float __invicibleTime;
+static float __elapsedInvicibleTimer;
+static bool __isInvicible;
 
+static Queue_t __bQueue;
 static VectorList_t __activeBullets;
 
 Sprite_t playerSprites[3];
@@ -144,6 +147,10 @@ Sprite_t __GetCurrentPlayerSprite()
 
 void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
 {
+
+    if(__isInvicible)
+        return;
+
     if(other->layer == LAYER_EnemyBullet)
     {
         Bullet_t* b = (Bullet_t*)other->owner;
@@ -154,6 +161,7 @@ void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
             __currentLife -= 1;
             UpdateUIPlayerLife(__currentLife);
             __currentHealth = __health;
+            __isInvicible = true;
         }
 
         UpdateUIPlayerHealth(__currentHealth);
@@ -176,13 +184,13 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     __fireRate = 0.15f;
     __baseBulletDamage = 10;
     __baseBulletSpeed = 200;
-
+    __color = WHITE;
+    __invicibleTime = 3;
+    __elapsedInvicibleTimer = __invicibleTime;
 
     float width = 65;
     float height = 65;
 
-    __width = width * GetScale().x;
-    __height = height * GetScale().y;
     __elapsedFireRateTime = 0;
 
 
@@ -197,7 +205,7 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
 
     // Collider
     playerBoxCollider.offset = __GetCurrentPlayerSprite().pivot;
-    playerBoxCollider.collider = (Rectangle){0, 0, __width - 35, __height - 25};
+    playerBoxCollider.collider = (Rectangle){0, 0, (width - 35) * GetScale().x, (height - 25) * GetScale().y};
     SET_COLLIDER_POS(playerBoxCollider, __playerPos)
     playerBoxCollider.layer = LAYER_Player;
     playerBoxCollider.mask = LAYER_EnemyBullet;
@@ -246,13 +254,27 @@ void UpdatePlayer()
 
     __elapsedFireRateTime -= GetFrameTime();
     UpdateBullets(&__activeBullets, &__bQueue);
+
+    if(__isInvicible)
+    {
+        __elapsedInvicibleTimer -= GetFrameTime();
+        float a = sinf(GetTime() * 1000 * GetFrameTime()) * 80 + 125;
+        __color = (Color){255, 255, 255, (uint8_t)a};
+
+        if(__elapsedInvicibleTimer <= 0)
+        {
+            __elapsedInvicibleTimer = __invicibleTime;
+            __isInvicible = 0;
+            __color = WHITE;
+        }
+    }
 }
 
 
 
 void DrawPlayer()
 {
-    DrawSprite(__GetCurrentPlayerSprite(), __playerPos, 0, WHITE);
+    DrawSprite(__GetCurrentPlayerSprite(), __playerPos, 0, __color);
     DrawBullets(&__activeBullets);
     DrawPlayerCollider();
 }
