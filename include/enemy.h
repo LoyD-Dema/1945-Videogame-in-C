@@ -11,7 +11,6 @@ typedef struct Enemy{
     Vector2 position;
     Sprite_t sprite;
     BoxCollider_t enemyCollider;
-    bool isActive;
     uint32_t score;
     Color color;
     bool isInvicible;

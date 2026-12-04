@@ -96,7 +96,6 @@ void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed,
     b->position = (Vector2){-100, 0}; 
     b->baseDamage = damage;
     b->speed = speed;
-    b->isActive = false;
     b->direction = (Vector2){0 ,0};
 
 
@@ -116,7 +115,6 @@ void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed,
 
 void ReturnBullet(Queue_t* q, Bullet_t* b)
 {
-    b->isActive = false;
     RemoveCollider(&b->bulletCollider);
     myCol_Enqueue(q, &b);
 }
@@ -129,7 +127,6 @@ bool GetBullet(Queue_t* q, Bullet_t** outB)
         return false;
     }
     
-    b->isActive = true;
     AddCollider(&b->bulletCollider);
     *outB = b;
     return true;

@@ -12,7 +12,6 @@ typedef enum BulletType {
 } BulletType_t;
 
 typedef struct Bullet {
-    bool isActive;                  //  1 +
     float baseDamage;               //  4 +
     float speed;                    //  4 +
     Vector2 position;               //  8 +

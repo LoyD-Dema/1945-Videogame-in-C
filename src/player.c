@@ -84,7 +84,6 @@ static void __Shoot()
     {
         CreateBullet(&b, Player, __baseBulletDamage, __baseBulletSpeed, __OnCollisionBullets);
         AddCollider(&b->bulletCollider);
-        b->isActive = true;
     }
     
     if(b != NULL)

@@ -59,7 +59,6 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
     OnEnemyDie(e);
     RemoveCollider(self);
     myCol_RemoveItemFromVectorList(&__activeEnemies, e, __CompareTwoEnemy);
-    e->isActive = false;
     myCol_Enqueue(&__eQueue, &e);
 
     if(--__enemiesAlive == 0)
@@ -91,7 +90,6 @@ static void __CreateEnemy(Enemy_t** outE)
     e->enemyCollider.owner = e;
     e->enemyCollider.onHit = __OnCollision;
 
-    e->isActive = false;
     *outE = e;
 }
 
@@ -160,7 +158,6 @@ void UpdateEnemy()
                     {
                         CreateBullet(&b, Enemy, __baseBulletDamage, __baseBulleSpeed, __OnCollisionBullets);
                         AddCollider(&b->bulletCollider);
-                        b->isActive = true;
                     } 
                     if(b != NULL)
                     {
@@ -210,7 +207,6 @@ void UpdateEnemy()
                 __CreateEnemy(&e);
             }
             e->isInvicible = true;
-            e->isActive = true;
             e->position = (Vector2){200 + i * 100, __yPos};
             SET_COLLIDER_POS(e->enemyCollider, e->position)
             myCol_AddToVectorList(&__activeEnemies, &e);
@@ -230,9 +226,6 @@ void DrawEnemy()
     {
         Enemy_t* e;
         myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
-        if(!e->isActive)
-            continue;
-
         DrawSprite(e->sprite, e->position, 0, e->color);
         DrawEnemyCollider(e);
     } 
