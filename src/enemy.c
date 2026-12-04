@@ -159,6 +159,7 @@ void UpdateEnemy()
                     if(!GetBullet(&__bQueue, &b))
                     {
                         CreateBullet(&b, Enemy, __baseBulletDamage, __baseBulleSpeed, __OnCollisionBullets);
+                        AddCollider(&b->bulletCollider);
                         b->isActive = true;
                     } 
                     if(b != NULL)
