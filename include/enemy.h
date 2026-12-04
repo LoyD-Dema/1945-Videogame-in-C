@@ -12,6 +12,7 @@ typedef struct Enemy{
     Sprite_t sprite;
     BoxCollider_t enemyCollider;
     bool isActive;
+    uint32_t score;
 
 } Enemy_t;
 

@@ -116,5 +116,14 @@ void Gameloop()
 
 
 
+// GameManeger
+
+void OnEnemyDie(Enemy_t* e)
+{
+    UpdatePlayerScore(e->score);
+}
+
+
+
     
     

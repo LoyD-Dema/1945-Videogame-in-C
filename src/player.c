@@ -1,7 +1,7 @@
 #include "player.h"
 #include <math.h>
 #include "bullet.h"
-#include "stdlib.h"
+#include <stdlib.h>
 #include "game.h"
 #include "UI.h"
 
@@ -23,6 +23,7 @@ static float __health;
 static char __life;
 static float __currentHealth;
 static float __currentLife;
+static uint32_t __playerScore;
 
 static VectorList_t __activeBullets;
 
@@ -268,4 +269,10 @@ void DrawPlayerCollider()
 Vector2 GetPlayerPos()
 {
     return __playerPos;
+}
+
+void UpdatePlayerScore(uint32_t scoreToAdd)
+{
+    __playerScore += scoreToAdd;
+    UpdateUIPlayerScore(__playerScore);
 }

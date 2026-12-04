@@ -4,6 +4,7 @@
 #include "my_collection.h"
 
 typedef void (*UpdateFn_t)();
+typedef struct Enemy Enemy_t;
 
 // Variables
 extern const int screenWidth;
@@ -14,5 +15,9 @@ extern VectorList_t DrawList;
 
 void Init();
 void Gameloop();
+
+// GameManager
+void OnEnemyDie(Enemy_t* e);
+
 
 #endif // GAME_H

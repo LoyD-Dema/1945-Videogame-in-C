@@ -46,6 +46,10 @@ static bool __CompareTwoEnemy(const void* e1, const void* e2)
 
 static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
 {
+
+    // Enemy hitted
+    OnEnemyDie(self->owner);
+
     RemoveCollider(self);
     myCol_RemoveItemFromVectorList(&__activeEnemies, self->owner, __CompareTwoEnemy);
     Enemy_t* e = (Enemy_t*)self->owner;
@@ -71,6 +75,9 @@ static void __CreateEnemy(Enemy_t** outE)
     Enemy_t* e = (Enemy_t*)malloc(sizeof(Enemy_t));          // Non tanto cache friendly
     e->position = (Vector2){-100, 0};
     e->sprite = (Sprite_t){4, 37, 32, 32, CENTERED_PIVOT};
+    e->score = 10;
+
+    // Collider
     e->enemyCollider.offset = e->sprite.pivot;
     e->enemyCollider.collider = (Rectangle){0, 0, e->sprite.width * GetScale().x, e->sprite.height * GetScale().y};
     SET_COLLIDER_POS(e->enemyCollider, e->position);
@@ -112,7 +119,7 @@ void InitEnemy()
     __baseBulletDamage = 2;
     __baseBulleSpeed = 150;
 
-    __numEnemiesGroup = 5;
+    __numEnemiesGroup = 1;
     
     CreateBullets(&__bQueue, Enemy, __baseBulletDamage, __baseBulleSpeed, __OnCollisionBullets);
     __CreateEnemies(&__eQueue);
