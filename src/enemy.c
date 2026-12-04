@@ -209,6 +209,7 @@ void UpdateEnemy()
             {
                 __CreateEnemy(&e);
             }
+            e->isInvicible = true;
             e->isActive = true;
             e->position = (Vector2){200 + i * 100, __yPos};
             SET_COLLIDER_POS(e->enemyCollider, e->position)
