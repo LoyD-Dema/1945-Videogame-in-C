@@ -29,7 +29,6 @@ static float __spawnRate;
 static float __elapsedSpawRate;
 static float __fireRate;
 static float __elapsedfireRate;
-static Color __enemyColor;
 
 // Bullets
 static float __baseBulletDamage;
