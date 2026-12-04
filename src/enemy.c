@@ -210,14 +210,11 @@ void UpdateEnemy()
             {
                 __CreateEnemy(&e);
             }
-            char* s = e == NULL ? "YES" : "NO";
-            TraceLog(LOG_WARNING, "NULL_%d: %p ", i, e);
             e->isActive = true;
             e->position = (Vector2){200 + i * 100, __yPos};
             SET_COLLIDER_POS(e->enemyCollider, e->position)
             myCol_AddToVectorList(&__activeEnemies, &e);
             AddCollider(&e->enemyCollider);
-            
         }
 
         __areEnemiesSpawned = true;
