@@ -71,7 +71,6 @@ static void __HandleMovement()
 
 static void __OnCollisionBullets(BoxCollider_t* self, BoxCollider_t* other)
 {
-    RemoveCollider(self);
     myCol_RemoveItemFromVectorList(&__activeBullets, self->owner, CompareTwoBullets);
     ReturnBullet(&__bQueue, self->owner);
 }

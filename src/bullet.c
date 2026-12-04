@@ -45,7 +45,7 @@ void UpdateBullets(VectorList_t* v, Queue_t* q)
         if(!myCol_GetItemFromVectorList(v, i, &b))
         {
             TraceLog(LOG_ERROR, "%s: Trying to take a bullet from an ivalid index - %s#%d", __FUNCTION__, __FILE__, __LINE__);
-            continue;
+            exit(-1);
         }
         
         if(b->position.y < -100 || b->position.y > screenHeight + 100)
@@ -68,7 +68,7 @@ void DrawBullets(VectorList_t* v)
         if(!myCol_GetItemFromVectorList(v, i, &b))
         {
             TraceLog(LOG_ERROR, "%s: Trying to take a bullet from an ivalid index - %s#%d", __FUNCTION__, __FILE__, __LINE__);
-            continue;
+            exit(-1);
         }
 
         DrawSprite(b->sprite, b->position, 0, WHITE);
@@ -116,6 +116,7 @@ void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed,
 
 void ReturnBullet(Queue_t* q, Bullet_t* b)
 {
+    RemoveCollider(&b->bulletCollider);
     myCol_Enqueue(q, &b);
     b->isActive = false;
 }
