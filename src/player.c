@@ -213,7 +213,6 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
 
     float x = playerBoxCollider.collider.x - playerBoxCollider.collider.width; //* __GetCurrentPlayerSprite().pivot.x; 
     float y = playerBoxCollider.collider.y - playerBoxCollider.collider.height; //* __GetCurrentPlayerSprite().pivot.y; 
-    TraceLog(LOG_INFO, "x: %f y: %f", x, y);
 
     AddCollider(&playerBoxCollider);
 
