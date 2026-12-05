@@ -14,8 +14,29 @@ typedef struct Enemy{
     uint32_t score;
     Color color;
     bool isInvicible;
+    bool isInPosition;
+    int enemyType;
 
 } Enemy_t;
+
+typedef enum PatternType {
+
+    PATTERN_GRID,
+    PATTERN_PYRAMID,
+    PATTERN_MIRROR,
+
+} PatternType_t;
+
+typedef struct Pattern {
+    float enemyW;
+    int row;
+    int col;
+    Vector2 offset;
+    PatternType_t type;
+    float startY;
+    int enemyType;
+
+} Pattern_t;
 
 
 void InitEnemy();
