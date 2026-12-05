@@ -202,8 +202,8 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     __confiens = confiens;
 
     // Collider
-    playerBoxCollider.offset = __GetCurrentPlayerSprite().pivot;
-    playerBoxCollider.collider = (Rectangle){0, 0, (width - 35) * GetScale().x, (height - 25) * GetScale().y};
+    playerBoxCollider.offset = (Vector2){__GetCurrentPlayerSprite().pivot.x, 0.9};
+    playerBoxCollider.collider = (Rectangle){0, 0, (width - 35) * GetScale().x, (height - 45) * GetScale().y};
     SET_COLLIDER_POS(playerBoxCollider, __playerPos)
     playerBoxCollider.layer = LAYER_Player;
     playerBoxCollider.mask = LAYER_EnemyBullet;
