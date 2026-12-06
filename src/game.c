@@ -7,6 +7,7 @@
 #include "bullet.h"
 #include "enemy.h"
 #include "stdint.h"
+#include "audio.h"
 
 const int screenWidth = 1280; //640
 const int screenHeight =  960; //480
@@ -14,6 +15,7 @@ const int screenHeight =  960; //480
 VectorList_t UpdateList;
 VectorList_t DrawList;
 
+static bool __isMuted;
 
 // MainMenu - GameOver
 static bool __mainMenu;
@@ -26,11 +28,16 @@ Sprite_t __playGameSprite;
 Sprite_t __quitSprite;
 Sprite_t __scoreSprite;
 
+Music __backgroudMusic;
+
 
 static void __InitScene()
 {
     myCol_CreateVectorList(sizeof(UpdateFn_t), &UpdateList);
     myCol_CreateVectorList(sizeof(UpdateFn_t), &DrawList);      // la signature per DrawList e UpdateList e' uguale
+
+    
+    PlayMusicStream(__backgroudMusic);
 
     InitPhysic();
 
@@ -57,6 +64,19 @@ static void __Input()
 {
     // Player
     HandlePlayerInput();
+    if(IsKeyPressed(KEY_P))
+    {
+        if(__isMuted) 
+        {
+            __isMuted = false;
+            UnMute();
+        }
+        else
+        {
+            __isMuted = true;
+            Mute();
+        }
+    }
 }
 
 static void __Update()
@@ -116,17 +136,23 @@ static void __DestroyScene()
 void Init()
 {
     InitWindow(screenWidth, screenHeight, "1945");
-
+    
     __splashImageSprite = (Sprite_t){703, 404, 115, 58, CENTERED_PIVOT};
     __arrowSprite = (Sprite_t){570, 391, 6, 11, CENTERED_PIVOT};
     __playGameSprite = (Sprite_t){582, 390, 93, 13, MIDDLE_LEFT_PIVOT};
     __quitSprite = (Sprite_t){581, 462, 41, 13, MIDDLE_LEFT_PIVOT};
     __scoreSprite = (Sprite_t){574, 161, 60, 13, MIDDLE_LEFT_PIVOT};
-
+    
     __mainMenu = true;
+    __isMuted = false;
+    
+    InitAudioDevice();
+    InitAudio();
+    __backgroudMusic = LoadAudioMusic("background");
 
     __InitScene();
-    
+    StopMusicStream(__backgroudMusic);
+
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
 }
 
@@ -138,17 +164,18 @@ void Gameloop()
 
         if(__mainMenu)
         {
+
             // Input
-            if(IsKeyDown(KEY_S))
+            if(IsKeyPressed(KEY_S))
             {
                 __selectedButton = 1;
             }
-            else if(IsKeyDown(KEY_W))
+            else if(IsKeyPressed(KEY_W))
             {
                 __selectedButton = 0;
             }
 
-            if(IsKeyDown(KEY_ENTER))
+            if(IsKeyPressed(KEY_ENTER))
             {
                 if(__selectedButton == 0)
                 {
@@ -181,17 +208,18 @@ void Gameloop()
 
         if(__gameOver)
         {
+
             // Input
-            if(IsKeyDown(KEY_S))
+            if(IsKeyPressed(KEY_S))
             {
                 __selectedButton = 1;
             }
-            else if(IsKeyDown(KEY_W))
+            else if(IsKeyPressed(KEY_W))
             {
                 __selectedButton = 0;
             }
 
-            if(IsKeyDown(KEY_ENTER))
+            if(IsKeyPressed(KEY_ENTER))
             {
                 if(__selectedButton == 0)
                 {
@@ -225,6 +253,9 @@ void Gameloop()
             continue;
         }
 
+        UpdateMusicStream(__backgroudMusic);
+
+
         // Input
         __Input();
 
@@ -253,6 +284,7 @@ void OnPlayerDie()
 {
     __gameOver = true;
     __selectedButton = 0;
+    StopMusicStream(__backgroudMusic);
 }
 
 

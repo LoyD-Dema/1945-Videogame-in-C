@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include "game.h"
 #include "UI.h"
+#include "audio.h"
 
 static char __currentSprite = 0;
 static Vector2 __confiens;
@@ -33,6 +34,8 @@ static VectorList_t __activeBullets;
 Sprite_t playerSprites[3];
 BoxCollider_t playerBoxCollider;
 unsigned int playerScore = 0;
+
+static Sound __bulletSound;
 
 #pragma region Private Functions
 static void __HandleMovement()
@@ -92,6 +95,7 @@ static void __Shoot()
         SET_COLLIDER_POS(b->bulletCollider, b->position)
         b->direction = (Vector2){0, -1};
         myCol_AddToVectorList(&__activeBullets, &b);
+        PlaySound(__bulletSound);
     }
 }
 
@@ -178,6 +182,8 @@ void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
 
 void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
 {
+
+    __bulletSound = LoadAudioSound("Laser_Shoot7");
 
     // Params
     __health = 100;

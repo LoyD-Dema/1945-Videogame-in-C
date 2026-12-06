@@ -5,18 +5,10 @@
 #include "game.h"
 #include <stdlib.h>
 #include <math.h>
+#include "audio.h"
 
 
 #define CREATE_PATTER(EW, R, C, O, TYPE, SY, ET) (Pattern_t){(EW), (R), (C), O, (TYPE), SY, (ET)};
-
-
-/* Un tot numero di nemici deve spawnare in riga fuori dallo schermo
- * Scendo piano e appena superano lo 0(y) iniziano a sparare (Bullets from pool)
- * Quando muoino devono segnalare la morte al player e ritornare nella pool
- * Finche non muoino tutte i nemici non ne possono spawnare altri
- * POSSIBILE IMPLEMENTAZIONE: 
- * finche' non muino tutti, solo i nemici volanti (entrano, sparano ed escono) possono spawnare
-*/
 
 
 static Sprite_t __sprites[3][3];
@@ -48,6 +40,8 @@ static bool __areEnemiesSpawned;
 static int __enemiesAlive;
 static float __yPosToReach;
 
+static Sound __deathSound;
+
 static bool __CompareTwoEnemy(const void* e1, const void* e2)
 {
     Enemy_t* a = (Enemy_t*)e1;
@@ -68,6 +62,7 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
     RemoveCollider(self);
     myCol_RemoveItemFromVectorList(&__activeEnemies, e, __CompareTwoEnemy);
     myCol_Enqueue(&__eQueue, &e);
+    PlaySound(__deathSound);
 
     --__numOfDoneWithMovement;
 
@@ -269,6 +264,7 @@ static void __Spawn(int* numEnemiesSpawned)
 void InitEnemy()
 {
 
+    __deathSound = LoadAudioSound("snd_explosion1");
 
     // sprites
 
