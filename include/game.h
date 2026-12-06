@@ -18,6 +18,7 @@ void Gameloop();
 
 // GameManager
 void OnEnemyDie(Enemy_t* e);
+void OnPlayerDie();
 
 
 #endif // GAME_H

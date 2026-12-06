@@ -424,3 +424,18 @@ void DrawEnemyCollider(Enemy_t* e)
                             e->enemyCollider.collider.height,
                             GREEN);
 }
+
+void DestroyEnemy()
+{
+    myCol_DestroyVectorList(&__activeEnemies);
+    myCol_DestroyVectorList(&__activeBullets);
+    DestroyBullets(&__bQueue);
+
+    Enemy_t* e;
+    while(myCol_Dequeue(&__eQueue, &e))
+    {
+        free(e);
+    }
+
+    myCol_DestroyQueue(&__eQueue);
+}

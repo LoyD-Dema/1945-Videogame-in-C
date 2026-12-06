@@ -43,5 +43,6 @@ void InitEnemy();
 void UpdateEnemy();
 void DrawEnemy();
 void DrawEnemyCollider(Enemy_t* e);
+void DestroyEnemy();
 
 #endif // ENEMY_H

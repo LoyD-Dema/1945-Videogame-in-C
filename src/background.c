@@ -81,6 +81,6 @@ void UpdateBackground()
 
 void DrawBackground()
 {
-    DrawSpriteTiled(__GetCurrentBgSprite(), __currenPos, 0, 20, 15, WHITE);
+    DrawSpriteTiled(__GetCurrentBgSprite(), __currenPos, 0, 20, 20, WHITE);
 }
 

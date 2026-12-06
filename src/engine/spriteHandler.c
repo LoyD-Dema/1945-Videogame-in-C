@@ -13,6 +13,7 @@ void InitSpriteHandler(float framesPerSecond)
     __atlas = LoadTexture("resources/1945_atlas.png");
     __timeFramePerSecond = __timeFramePerSecond;
     __framesPerSecond = framesPerSecond;
+    __frameCounter = 0;
 }
 
 void UpdateFrameCounter()

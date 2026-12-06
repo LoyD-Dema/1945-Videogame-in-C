@@ -14,5 +14,7 @@ void DrawPlayer();
 void DrawPlayerCollider();
 Vector2 GetPlayerPos();
 void UpdatePlayerScore(uint32_t scoreToAdd);
+void DestroyPlayer();
+uint32_t GetPlayerScore();
 
 #endif // PLAYER_H

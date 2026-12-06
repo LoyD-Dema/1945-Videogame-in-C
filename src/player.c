@@ -160,6 +160,11 @@ void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
             UpdateUIPlayerLife(__currentLife);
             __currentHealth = __health;
             __isInvicible = true;
+
+            if(__currentLife == 0)
+            {
+                OnPlayerDie();
+            }
         }
 
         UpdateUIPlayerHealth(__currentHealth);
@@ -185,21 +190,21 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     __color = WHITE;
     __invicibleTime = 3;
     __elapsedInvicibleTimer = __invicibleTime;
+    __playerScore = 0;
+
+    __startPos = startPos;
+    __playerPos = startPos;
+    __playerSpeed = speed;    
+    __confiens = confiens;
 
     float width = 65;
     float height = 65;
 
     __elapsedFireRateTime = 0;
 
-
     playerSprites[0] =  (Sprite_t){ 301, 103, width, height, CENTERED_PIVOT};
     playerSprites[1] =  (Sprite_t){ 301, 169, width, height, CENTERED_PIVOT};
     playerSprites[2] =  (Sprite_t){ 301, 235, width, height, CENTERED_PIVOT};   
-
-    __startPos = startPos;
-    __playerPos = startPos;
-    __playerSpeed = speed;    
-    __confiens = confiens;
 
     // Collider
     playerBoxCollider.offset = (Vector2){__GetCurrentPlayerSprite().pivot.x, 0.9};
@@ -294,4 +299,16 @@ void UpdatePlayerScore(uint32_t scoreToAdd)
 {
     __playerScore += scoreToAdd;
     UpdateUIPlayerScore(__playerScore);
+}
+
+void DestroyPlayer()
+{
+    myCol_DestroyVectorList(&__activeBullets);
+    DestroyBullets(&__bQueue);
+    RemoveCollider(&playerBoxCollider);
+}
+
+uint32_t GetPlayerScore()
+{
+    return __playerScore;
 }

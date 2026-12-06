@@ -14,6 +14,44 @@ const int screenHeight =  960; //480
 VectorList_t UpdateList;
 VectorList_t DrawList;
 
+
+// MainMenu - GameOver
+static bool __mainMenu;
+
+static bool __gameOver;
+static int __selectedButton;
+Sprite_t __splashImageSprite;
+Sprite_t __arrowSprite;
+Sprite_t __playGameSprite;
+Sprite_t __quitSprite;
+Sprite_t __scoreSprite;
+
+
+static void __InitScene()
+{
+    myCol_CreateVectorList(sizeof(UpdateFn_t), &UpdateList);
+    myCol_CreateVectorList(sizeof(UpdateFn_t), &DrawList);      // la signature per DrawList e UpdateList e' uguale
+
+    InitPhysic();
+
+    // SpriteHandler
+    InitSpriteHandler(0.15f);
+    ChangeScale((Vector2){2.0f, 2.0f});
+
+    // Bullet
+    InitBullet();
+
+    // Player
+    InitPlayer((Vector2){screenWidth * 0.5f, screenHeight - 350}, 250.0f, 
+                (Vector2){screenWidth * 0.5f - 100, 75});
+    // Enemy
+    InitEnemy();
+
+    // Background
+    InitBackground();
+}
+
+
 // Private functions
 static void __Input()
 {
@@ -62,34 +100,32 @@ static void __Draw()
     DrawUI(screenWidth, screenHeight);
 }
 
+static void __DestroyScene()
+{
+    myCol_DestroyVectorList(&UpdateList);
+    myCol_DestroyVectorList(&DrawList);
+
+    DestroyPlayer();
+    DestroyEnemy();
+
+}
+
 
 
 
 void Init()
 {
     InitWindow(screenWidth, screenHeight, "1945");
-    
-    myCol_CreateVectorList(sizeof(UpdateFn_t), &UpdateList);
-    myCol_CreateVectorList(sizeof(UpdateFn_t), &DrawList);      // la signature per DrawList e UpdateList e' uguale
 
-    InitPhysic();
+    __splashImageSprite = (Sprite_t){703, 404, 115, 58, CENTERED_PIVOT};
+    __arrowSprite = (Sprite_t){570, 391, 6, 11, CENTERED_PIVOT};
+    __playGameSprite = (Sprite_t){582, 390, 93, 13, MIDDLE_LEFT_PIVOT};
+    __quitSprite = (Sprite_t){581, 462, 41, 13, MIDDLE_LEFT_PIVOT};
+    __scoreSprite = (Sprite_t){574, 161, 60, 13, MIDDLE_LEFT_PIVOT};
 
-    // SpriteHandler
-    InitSpriteHandler(0.15f);
-    ChangeScale((Vector2){2.0f, 2.0f});
+    __mainMenu = true;
 
-    // Bullet
-    InitBullet();
-
-    // Player
-    InitPlayer((Vector2){screenWidth * 0.5f, screenHeight - 350}, 250.0f, 
-                (Vector2){screenWidth * 0.5f - 100, 75});
-    // Enemy
-    InitEnemy();
-
-
-    // Background
-    InitBackground();
+    __InitScene();
     
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
 }
@@ -99,6 +135,96 @@ void Gameloop()
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
+
+        if(__mainMenu)
+        {
+            // Input
+            if(IsKeyDown(KEY_S))
+            {
+                __selectedButton = 1;
+            }
+            else if(IsKeyDown(KEY_W))
+            {
+                __selectedButton = 0;
+            }
+
+            if(IsKeyDown(KEY_ENTER))
+            {
+                if(__selectedButton == 0)
+                {
+                    __InitScene();
+                    __mainMenu = false;
+                }
+                else if(__selectedButton == 1)
+                {
+                    CloseWindow();
+                }
+                
+            }
+            
+
+            UpdateBackground();
+            float arrowYOffset = 80 * __selectedButton;
+            
+            // Draw
+            BeginDrawing();
+                DrawBackground();
+                DrawSpriteScaled(__splashImageSprite, (Vector2){(screenWidth) * 0.5f, 150}, (Vector2){2, 2}, 0, WHITE);
+
+                DrawSpriteScaled(__arrowSprite, (Vector2){(screenWidth - 420) * 0.5f, 500 + arrowYOffset}, (Vector2){2, 2}, 0, WHITE);
+                DrawSpriteScaled(__playGameSprite, (Vector2){(screenWidth - 350) * 0.5f, 500}, (Vector2){2, 2}, 0, WHITE);
+                DrawSpriteScaled(__quitSprite, (Vector2){(screenWidth - 350) * 0.5f, 580,}, (Vector2){2, 2}, 0, WHITE);
+            EndDrawing();
+            continue;
+        }
+
+
+        if(__gameOver)
+        {
+            // Input
+            if(IsKeyDown(KEY_S))
+            {
+                __selectedButton = 1;
+            }
+            else if(IsKeyDown(KEY_W))
+            {
+                __selectedButton = 0;
+            }
+
+            if(IsKeyDown(KEY_ENTER))
+            {
+                if(__selectedButton == 0)
+                {
+                    __DestroyScene();
+                    __InitScene();
+                    __gameOver = false;
+                }
+                else if(__selectedButton == 1)
+                {
+                    CloseWindow();
+                }
+                
+            }
+            
+            float arrowYOffset = 80 * __selectedButton;
+            
+            // Draw
+            BeginDrawing();
+                ClearBackground(DARKGRAY);
+                DrawSpriteScaled(__splashImageSprite, (Vector2){(screenWidth) * 0.5f, 150}, (Vector2){2, 2}, 0, WHITE);
+                
+                DrawSpriteScaled(__scoreSprite, (Vector2){(screenWidth - 460) * 0.5f, 300}, (Vector2){1.5, 1.5}, 0, WHITE);
+                DrawText(TextFormat("%d", GetPlayerScore()), (screenWidth - 460) * 0.5f, 330, 35, YELLOW);
+
+                DrawSpriteScaled(__arrowSprite, (Vector2){(screenWidth - 420) * 0.5f, 500 + arrowYOffset}, (Vector2){2, 2}, 0, WHITE);
+                DrawSpriteScaled(__playGameSprite, (Vector2){(screenWidth - 350) * 0.5f, 500}, (Vector2){2, 2}, 0, WHITE);
+                DrawSpriteScaled(__quitSprite, (Vector2){(screenWidth - 350) * 0.5f, 580,}, (Vector2){2, 2}, 0, WHITE);
+                
+                DrawText("GAME OVER", (screenWidth - 460) * 0.5f, 750, 80, RED);
+            EndDrawing();
+            continue;
+        }
+
         // Input
         __Input();
 
@@ -107,7 +233,7 @@ void Gameloop()
 
         // Draw
         BeginDrawing();
-        __Draw();
+            __Draw();
         EndDrawing();
     }
 
@@ -121,6 +247,12 @@ void Gameloop()
 void OnEnemyDie(Enemy_t* e)
 {
     UpdatePlayerScore(e->score);
+}
+
+void OnPlayerDie()
+{
+    __gameOver = true;
+    __selectedButton = 0;
 }
 
 
