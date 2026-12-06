@@ -72,7 +72,7 @@ void DrawBullets(VectorList_t* v)
         }
 
         DrawSprite(b->sprite, b->position, 0, WHITE);
-        __DrawBulletCollider(b);
+       // __DrawBulletCollider(b);
     }
 }
 

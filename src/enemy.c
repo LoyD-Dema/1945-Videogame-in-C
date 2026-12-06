@@ -406,7 +406,7 @@ void DrawEnemy()
         Enemy_t* e;
         myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
         DrawSprite(__getCurrentSprite(e->enemyType), e->position, 0, e->color);
-        DrawEnemyCollider(e);
+        //DrawEnemyCollider(e);
     } 
 
     DrawBullets(&__activeBullets);

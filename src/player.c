@@ -194,6 +194,7 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     __baseBulletDamage = 10;
     __baseBulletSpeed = 200;
     __color = WHITE;
+    __isInvicible = false;
     __invicibleTime = 3;
     __elapsedInvicibleTimer = __invicibleTime;
     __playerScore = 0;
@@ -248,6 +249,13 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
 
 void HandlePlayerInput()
 {   
+    if(__isInvicible)
+    {
+        __velocity.x = 0;
+        __velocity.y = 0;
+        return;
+    }
+
     __HandleMovement();
     __HandleShoot();
 }
@@ -284,7 +292,7 @@ void DrawPlayer()
 {
     DrawSprite(__GetCurrentPlayerSprite(), __playerPos, 0, __color);
     DrawBullets(&__activeBullets);
-    DrawPlayerCollider();
+    //DrawPlayerCollider();
 }
 
 void DrawPlayerCollider()
