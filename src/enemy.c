@@ -15,7 +15,6 @@ static Sprite_t __sprites[3][3];
 
 // Patterns
 static Pattern_t stayPatterns[3];
-static Pattern_t flyAwayPatterns[3];
 
 // Collections
 static Queue_t __eQueue;
@@ -312,12 +311,6 @@ void InitEnemy()
     // patterns
     stayPatterns[0] = CREATE_PATTER(32, 2, 5, ((Vector2){100, 70}), PATTERN_GRID, -100, 0)
     stayPatterns[1] = CREATE_PATTER(32, 2, 3, ((Vector2){100, 50}), PATTERN_PYRAMID, -100, 1)
-    stayPatterns[2] = CREATE_PATTER(32, 1, 2, ((Vector2){100, 0}), PATTERN_MIRROR, -100, 2)        // NotImplemented
-
-    // Not Implemented
-    flyAwayPatterns[0] = CREATE_PATTER(32, 1, 1, ((Vector2){0, 0}), PATTERN_GRID, 300, 1)      
-    flyAwayPatterns[1] = CREATE_PATTER(32, 1, 1, ((Vector2){0, 0}), PATTERN_GRID, 300, 1)
-    flyAwayPatterns[2] = CREATE_PATTER(32, 2, 2, ((Vector2){300, 15}), PATTERN_MIRROR, 300, 2)
 }
 
 void UpdateEnemy()
