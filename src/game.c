@@ -203,7 +203,7 @@ void Gameloop()
                 DrawSpriteScaled(__playGameSprite, (Vector2){(screenWidth - 350) * 0.5f, 500}, (Vector2){2, 2}, 0, WHITE);
                 DrawSpriteScaled(__quitSprite, (Vector2){(screenWidth - 350) * 0.5f, 580,}, (Vector2){2, 2}, 0, WHITE);
 
-                DrawText("MOVE: W/A/S/D   |   SHOOT: SPACE   |   MUTE/UNMUTE AUDIO: P", 120, screenHeight - 200, 30, WHITE);
+                DrawText("MOVE: W/A/S/D  |  SHOOT: SPACE  |  MUTE/UNMUTE AUDIO: P  |  SELECT: ENTER", 100, screenHeight - 200, 25, WHITE);
             EndDrawing();
             continue;
         }
