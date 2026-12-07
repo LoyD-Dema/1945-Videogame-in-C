@@ -6,16 +6,31 @@
 #include "spriteHandler.h"
 #include "physic.h"
 
+typedef enum EnemyType{
+    ENEMYTYPE_Active,
+    ENEMYTYPE_Passive,
+} EnemyType_t;
+
+
+typedef enum ClassType{
+    CLASSTYPE_Easy,
+    CLASSTYPE_Normal,
+    CLASSTYPE_Hard,
+} ClassType_t;
+
 typedef struct Enemy{
 
-    Vector2 position;
-    Sprite_t sprite;
-    BoxCollider_t enemyCollider;
-    uint32_t score;
-    Color color;
     bool isInvicible;
     bool isInPosition;
-    int enemyType;
+
+    Vector2 position;
+    Vector2 direction;
+    BoxCollider_t enemyCollider;
+    EnemyType_t enemyType;
+    ClassType_t classType;
+    uint32_t score;
+    Sprite_t sprite;
+    Color color;
 
 } Enemy_t;
 
@@ -23,18 +38,19 @@ typedef enum PatternType {
 
     PATTERN_GRID,
     PATTERN_PYRAMID,
-    PATTERN_MIRROR,
 
 } PatternType_t;
 
 typedef struct Pattern {
-    float enemyW;
     int row;
     int col;
+    Vector2 enemySize;
+    Vector2 enemyPivot;
     Vector2 offset;
+    Vector2 startPos;
     PatternType_t type;
-    float startY;
-    int enemyType;
+    ClassType_t classType;
+    float lenght;
 
 } Pattern_t;
 

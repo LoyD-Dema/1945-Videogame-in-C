@@ -8,13 +8,11 @@
 #include "audio.h"
 
 
-#define CREATE_PATTER(EW, R, C, O, TYPE, SY, ET) (Pattern_t){(EW), (R), (C), O, (TYPE), SY, (ET)};
-
-
 static Sprite_t __sprites[3][3];
+static Sprite_t __explosionSprites[6];
 
 // Patterns
-static Pattern_t stayPatterns[3];
+static Pattern_t patterns[2];
 
 // Collections
 static Queue_t __eQueue;
@@ -23,23 +21,22 @@ static VectorList_t __activeEnemies;
 static VectorList_t __activeBullets;
 
 // Enemy params
-static int __numOfDoneWithMovement;
 static float __speed;
-static float __spawnRate;
-static float __elapsedSpawRate;
 static float __fireRate;
 static float __elapsedfireRate;
+static Sound __deathSound;
+// Passive 
+static float __spawnRate;
+static float __elapsedSpawRate;
 
 // Bullets
 static float __baseBulletDamage;
 static float __baseBulleSpeed;
 
-// Enemies Group
-static bool __areEnemiesSpawned;
+// Enemies Group Pattern
+static int __enemiesReady;
 static int __enemiesAlive;
-static float __yPosToReach;
-
-static Sound __deathSound;
+static float __yTreshold;
 
 static bool __CompareTwoEnemy(const void* e1, const void* e2)
 {
@@ -63,11 +60,11 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
     myCol_Enqueue(&__eQueue, &e);
     PlaySound(__deathSound);
 
-    --__numOfDoneWithMovement;
 
-    if(--__enemiesAlive == 0)
-    { 
-        __areEnemiesSpawned = false;
+    if(e->enemyType == ENEMYTYPE_Active)
+    {
+        --__enemiesReady;
+        --__enemiesAlive;
     }
 }
 static void __OnCollisionBullets(BoxCollider_t* self, BoxCollider_t* other)
@@ -75,6 +72,42 @@ static void __OnCollisionBullets(BoxCollider_t* self, BoxCollider_t* other)
     myCol_RemoveItemFromVectorList(&__activeBullets, self->owner, CompareTwoBullets);
     ReturnBullet(&__bQueue, self->owner);
 }
+
+static void __GetRandomPatterns(VectorList_t* outPatterns, float* outGroupLenght)
+{
+    // Get random number of Patterns to spawn
+    int numOfPatternToSpawn = GetRandomValue(1, 2);
+    float totLenght = 0;
+
+    for(int i = 0; i < numOfPatternToSpawn; ++i)
+    {
+        // Get a random Patter from the patterns array
+        int count = (sizeof(patterns) / sizeof(patterns[0]));
+        int patternI = GetRandomValue(0, count - 1);
+        Pattern_t* p = &(patterns[patternI]);
+        
+        float l = p->col * p->enemySize.x + (p->col - 1) * (p->offset.x);
+        p->lenght = l;
+        totLenght += l;
+        
+        // To many enemy on screen just cut it down to one pattern
+        if(totLenght >= screenWidth)
+        {
+            if(i == 0)
+            {
+                TraceLog(LOG_ERROR, "%s: Pattern to big, lenght: %f", __FUNCTION__, l);
+                exit(-1);
+            }
+
+            break;
+        }
+        myCol_AddToVectorList(outPatterns, p);
+    }
+
+    *outGroupLenght = totLenght;
+}
+
+#pragma region Private Functions
 
 static Sprite_t __getCurrentSprite(int enemyType)
 {
@@ -90,15 +123,20 @@ static Sprite_t __getCurrentSprite(int enemyType)
     }
 }
 
-
 static void __CreateEnemy(Enemy_t** outE)
 {
     Enemy_t* e = (Enemy_t*)malloc(sizeof(Enemy_t));          // Non tanto cache friendly
-    e->position = (Vector2){-100, 0};
-    e->sprite = __getCurrentSprite(0);
-    e->score = 10;
-    e->isInvicible = true;
+
+    e->isInvicible = false;
     e->isInPosition = false;
+
+    e->position = (Vector2){-100, -100};
+    e->direction = (Vector2){0, 0};
+    e->enemyType = ENEMYTYPE_Active;
+    e->classType = CLASSTYPE_Easy;
+    e->score = 0;
+    e->sprite = __getCurrentSprite(0);
+    e->color = WHITE;
 
     // Collider
     e->enemyCollider.offset = e->sprite.pivot;
@@ -112,7 +150,6 @@ static void __CreateEnemy(Enemy_t** outE)
     *outE = e;
 }
 
-
 static void __CreateEnemies(Queue_t* q)
 {
     myCol_CreateQueue(sizeof(Enemy_t*), q);
@@ -125,178 +162,176 @@ static void __CreateEnemies(Queue_t* q)
     }
 }
 
-static void __SpawnGridPattern(Pattern_t* p, float offsetX, int* outNumEnemiesSpawned)
+// Update
+
+void __MoveEnemy(Enemy_t* e)
 {
-    for(int y = 0; y < p->row; ++y) 
+    e->position.x += e->direction.x * __speed * GetFrameTime();
+    e->position.y += e->direction.y * __speed * GetFrameTime();
+    SET_COLLIDER_POS(e->enemyCollider, e->position)
+}
+
+void __SetInvicibleColor(Enemy_t* e)
+{
+    float a = sinf(GetTime() * 1000 * GetFrameTime()) * 80 + 125;
+    e->color = (Color){ 255, 255, 255, (uint8_t)a};
+}
+
+static void __Shoot(Enemy_t* e)
+{
+    // Pooling
+    Bullet_t* b = NULL;
+    if(!GetBullet(&__bQueue, &b))
     {
-        float yOffset = p->startY + p->offset.y * y;
+        CreateBullet(&b, BULLET_TYPE_Enemy, __baseBulletDamage, __baseBulleSpeed, __OnCollisionBullets);
+        AddCollider(&b->bulletCollider);
+    }
+    
+    if(b != NULL)
+    {
+        Vector2 startPos = e->position;
+        startPos.x += e->direction.x * 50;
+        startPos.y += e->direction.y * 50;
+        b->position = startPos;
+        SET_COLLIDER_POS(b->bulletCollider, b->position)
+        b->direction = e->direction;
+        myCol_AddToVectorList(&__activeBullets, &b);
 
-        for(int x = 0; x < p->col; ++x)
-        {   
-            float xOffset = offsetX + (p->enemyW + p->offset.x) * x;
+        // TODO - PlaySound
+    }
+}
 
-            Enemy_t* e = NULL;
-            if(!myCol_Dequeue(&__eQueue, &e))
-            {
-                __CreateEnemy(&e);
-            }
+static uint32_t __GetScore(ClassType_t t)
+{
+    switch (t)
+    {
+    case CLASSTYPE_Easy:
+        return 50;
+    case CLASSTYPE_Normal:
+        return 100;
+    case CLASSTYPE_Hard:
+        return 150;        
+    default:
+        return 0;
+    }
+}
 
-            e->isInvicible = true;
-            e->isInPosition = false;
-            e->enemyType = p->enemyType;
-            int s = 0;
-            if(e->enemyType == 0) s = 50;
-            if(e->enemyType == 1) s = 100;
-            if(e->enemyType == 2) s = 150;
-            e->score = s;
-            e->position = (Vector2){xOffset, yOffset};
-            SET_COLLIDER_POS(e->enemyCollider, e->position)
-            myCol_AddToVectorList(&__activeEnemies, &e);
-            AddCollider(&e->enemyCollider);
+static void __SpawnEnemy(Vector2 offset, Pattern_t* p)
+{
+    // Get an Enemy
+    Enemy_t* e = NULL;
+    if(!myCol_Dequeue(&__eQueue, &e))
+    {
+        __CreateEnemy(&e);
+    }
 
-            ++*(outNumEnemiesSpawned);
+    e->isInvicible = true;
+    e->isInPosition = false;
+
+    e->enemyType = ENEMYTYPE_Active;
+    e->classType = p->classType;
+    e->score = __GetScore(e->classType);
+
+    float xPos = offset.x + p->enemySize.x * p->enemyPivot.x;
+    float yPos = offset.y + p->enemySize.y * p->enemyPivot.y;
+    e->position = (Vector2){xPos, yPos};        
+    SET_COLLIDER_POS(e->enemyCollider, e->position);
+    e->direction = (Vector2){0, 1};
+    e->color = (Color){ 255, 255, 255, 255 };
+
+    __enemiesAlive++;
+
+    myCol_AddToVectorList(&__activeEnemies, &e);
+    AddCollider(&e->enemyCollider);
+}
+static void __SpawnWithGridPattern(const Pattern_t* p)
+{
+    for (int y = 0; y < p->row; ++y)
+    {
+        float yOffset = p->startPos.y + (p->enemySize.y + p->offset.y) * y;
+
+        for (int x = 0; x < p->col; ++x)
+        {
+            float xOffset = p->startPos.x + (p->enemySize.x + p->offset.x) * x;
+
+            __SpawnEnemy((Vector2){xOffset, yOffset}, p);
         }
     }
 }
 
-static void __SpawnPyramidPattern(Pattern_t* p, float offsetX, int* outNumEnemiesSpawned)
+static void __SpawnWithPyramidPattern(const Pattern_t* p)
 {
-    float step = p->enemyW + p->offset.x;
-    for(int y = 0; y < p->row; ++y) 
+    for (int y = 0; y < p->row; ++y)
     {
-        float yOffset = p->startY + p->offset.y * y;
-        float rowStartX = offsetX + y * step * 0.5f;
-        float rowCount = p->col - y;
+        float yOffset = p->startPos.y + (p->enemySize.y + p->offset.y) * y;
+        int col = p->col - y;
 
-        for(int x = 0; x < rowCount; ++x)
-        {   
-            float xOffset = rowStartX + step * x;
+        for (int x = 0; x < col; ++x)
+        {
+            float startX = p->startPos.x + y * (p->enemySize.x + p->offset.x) * 0.5f;
+            float xOffset = startX + (p->enemySize.x + p->offset.x) * x;
 
-            Enemy_t* e = NULL;
-            if(!myCol_Dequeue(&__eQueue, &e))
-            {
-                __CreateEnemy(&e);
-            }
-
-            e->isInvicible = true;
-            e->isInPosition = false;
-
-             e->enemyType = p->enemyType;
-            int s = 0;
-            if(e->enemyType == 0) s = 50;
-            if(e->enemyType == 1) s = 100;
-            if(e->enemyType == 2) s = 150;
-            e->score = s;
-
-            e->position = (Vector2){xOffset, yOffset};
-            SET_COLLIDER_POS(e->enemyCollider, e->position)
-            myCol_AddToVectorList(&__activeEnemies, &e);
-            AddCollider(&e->enemyCollider);
-
-            ++*(outNumEnemiesSpawned);
+            __SpawnEnemy((Vector2){xOffset, yOffset}, p);
         }
     }
 }
 
-
-
-static void __Spawn(int* numEnemiesSpawned)
+static void __SpawnPattern(const Pattern_t* p)
 {
-    // Get random number of Patterns to spawn
-    SetRandomSeed(GetTime() * GetFrameCounter());
-    int numOfPatternToSpawn = GetRandomValue(1, 2);  // 4
-
-    VectorList_t patterns;
-    myCol_CreateVectorList(sizeof(Pattern_t*), &patterns);
-
-    float totLenght = 0;
-    for(int i = 0; i < numOfPatternToSpawn; ++i)
+    switch (p->type)
     {
-        // Get a random Patter from the stayPatterns array
-        int count = (sizeof(stayPatterns) / sizeof(stayPatterns[0]));
-        SetRandomSeed(GetTime());
-        int patternI = GetRandomValue(0, 1); // count - 1
-        Pattern_t* p = &(stayPatterns[patternI]);
-
-        myCol_AddToVectorList(&patterns, &p);
-
-        float l = p->col * p->enemyW + (p->col - 1) * p->offset.x;
-        totLenght += l;
-
-        // To many enemy on screen just cut it down to one pattern
-        if(totLenght >= screenWidth)
-        {
-            // Clear list
-            // Add this pattern
-            totLenght = l;
-            break;
-        }
-    }
-
-    float emptySpace = screenWidth - totLenght;
-    float offsetX = emptySpace / (numOfPatternToSpawn + 1);
-    float currentX = offsetX;
-
-    for (int i = 0; i < numOfPatternToSpawn; ++i)
-    {
-        Pattern_t* p = NULL;
-        if (!myCol_GetItemFromVectorList(&patterns, i, &p) || p == NULL)
-            continue;
-
-        switch (p->type)
-        {
         case PATTERN_GRID:
-            __SpawnGridPattern(p, currentX, numEnemiesSpawned);
+            __SpawnWithGridPattern(p);
             break;
         case PATTERN_PYRAMID:
-            __SpawnPyramidPattern(p, currentX , numEnemiesSpawned);
+            __SpawnWithPyramidPattern(p);
             break;
         default:
             break;
-        }
-
-        float l = p->col * p->enemyW + (p->col - 1) * p->offset.x;
-        currentX += l + offsetX;
     }
 }
 
+#pragma endregion // Private Functions
+
 void InitEnemy()
 {
-
-    __deathSound = LoadAudioSound("snd_explosion1");
+    int size = 32;
 
     // sprites
-
     // Ship_0
-    __sprites[0][0] = (Sprite_t){103, 466, 32, 32, CENTERED_PIVOT};
-    __sprites[0][1] = (Sprite_t){136, 466, 32, 32, CENTERED_PIVOT};
-    __sprites[0][2] = (Sprite_t){169, 466, 32, 32, CENTERED_PIVOT};
-
+    __sprites[0][0] = (Sprite_t){103, 466, size, size, CENTERED_PIVOT};
+    __sprites[0][1] = (Sprite_t){136, 466, size, size, CENTERED_PIVOT};
+    __sprites[0][2] = (Sprite_t){169, 466, size, size, CENTERED_PIVOT};
+    
     // Ship_1
-    __sprites[1][0] = (Sprite_t){202, 466, 32, 32, CENTERED_PIVOT};
-    __sprites[1][1] = (Sprite_t){235, 466, 32, 32, CENTERED_PIVOT};
-    __sprites[1][2] = (Sprite_t){268, 466, 32, 32, CENTERED_PIVOT};
-
+    __sprites[1][0] = (Sprite_t){202, 466, size, size, CENTERED_PIVOT};
+    __sprites[1][1] = (Sprite_t){235, 466, size, size, CENTERED_PIVOT};
+    __sprites[1][2] = (Sprite_t){268, 466, size, size, CENTERED_PIVOT};
+    
     // Ship_2
-    __sprites[2][0] = (Sprite_t){301, 466, 32, 32, CENTERED_PIVOT};
-    __sprites[2][1] = (Sprite_t){334, 466, 32, 32, CENTERED_PIVOT};
-    __sprites[2][2] = (Sprite_t){367, 466, 32, 32, CENTERED_PIVOT};
-
-
+    __sprites[2][0] = (Sprite_t){301, 466, size, size, CENTERED_PIVOT};
+    __sprites[2][1] = (Sprite_t){334, 466, size, size, CENTERED_PIVOT};
+    __sprites[2][2] = (Sprite_t){367, 466, size, size, CENTERED_PIVOT};
+    
+    
+    // Params
+    __speed = 150;
+    __fireRate = 0.8f;
+    __elapsedfireRate = 0;
+    __deathSound = LoadAudioSound("snd_explosion1");
 
     __spawnRate = 1.5f;
     __elapsedSpawRate = __spawnRate;
-    __areEnemiesSpawned = false;
-    __fireRate = 0.8f;
-    __elapsedfireRate = 0;
-    __speed = 100;
 
+    // Bullets params
     __baseBulletDamage = 15;
     __baseBulleSpeed = 250;
-
-    __yPosToReach = 100;
     
-    CreateBullets(&__bQueue, Enemy, __baseBulletDamage, __baseBulleSpeed, __OnCollisionBullets);
+    __enemiesReady = 0;
+    __enemiesAlive = 0;
+    __yTreshold = 100;
+
+    CreateBullets(&__bQueue, BULLET_TYPE_Enemy, __baseBulletDamage, __baseBulleSpeed, __OnCollisionBullets);
     __CreateEnemies(&__eQueue);
     myCol_CreateVectorList(sizeof(Enemy_t*), &__activeEnemies);
     myCol_CreateVectorList(sizeof(Bullet_t*), &__activeBullets);
@@ -309,85 +344,140 @@ void InitEnemy()
 
 
     // patterns
-    stayPatterns[0] = CREATE_PATTER(32, 2, 5, ((Vector2){100, 70}), PATTERN_GRID, -100, 0)
-    stayPatterns[1] = CREATE_PATTER(32, 2, 3, ((Vector2){100, 50}), PATTERN_PYRAMID, -100, 1)
+    patterns[0] = (Pattern_t){  2,
+                                3,
+                                (Vector2){size * GetScale().x, size * GetScale().y},
+                                CENTERED_PIVOT,
+                                (Vector2){20, 20},
+                                (Vector2){-100, -100},
+                                PATTERN_GRID,
+                                CLASSTYPE_Easy,
+                                0 };
+                                
+    patterns[1] = (Pattern_t){  3,
+                                3,
+                                (Vector2){size * GetScale().x, size * GetScale().y},
+                                CENTERED_PIVOT,
+                                (Vector2){20, 10},
+                                (Vector2){-100, -100},
+                                PATTERN_PYRAMID,
+                                CLASSTYPE_Normal,
+                                0 };                         
 }
 
 void UpdateEnemy()
 {
-    if(__areEnemiesSpawned)
+
+    // If (PlyaerScore > 1500 && __enemiesAlive == 0)
+
+
+    __elapsedfireRate -= GetFrameTime();
+
+
+    for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
     {
-        if(__numOfDoneWithMovement == __enemiesAlive)
+
+        Enemy_t* e = NULL;
+        if(!myCol_GetItemFromVectorList(&__activeEnemies, i, &e))
+        {   
+            TraceLog(LOG_ERROR, "%s: Trying to get an Enemy that isn't in the list", __FUNCTION__);
+            exit(-1);
+        }
+
+        if(e->enemyType == ENEMYTYPE_Active)
         {
-            __elapsedfireRate -= GetFrameTime();
-
-            // Shoot
-            if(__elapsedfireRate <= 0)
+            
+            if(__enemiesReady < __enemiesAlive)
             {
-                __elapsedfireRate = __fireRate;
-                for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+                // Move
+                __MoveEnemy(e);
+                __SetInvicibleColor(e);
+
+                if(!e->isInPosition && e->position.y > __yTreshold)
                 {
-                    Enemy_t* e;
-                    myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
+                    ++__enemiesReady;
+                    e->isInPosition = true;
+                }
+            }
+            else
+            {
+                if(e->isInPosition)
+                {
+                    e->isInvicible = false;
+                    e->color = WHITE;
+                    e->isInPosition = false;
+                }
 
-                    if(e->isInPosition)
-                    {
-                        e->color = WHITE;
-                        e->isInvicible = false;
-                    }
-
-                    Bullet_t* b;
-                    if(!GetBullet(&__bQueue, &b))
-                    {
-                        CreateBullet(&b, Enemy, __baseBulletDamage, __baseBulleSpeed, __OnCollisionBullets);
-                        AddCollider(&b->bulletCollider);
-                    } 
-                    if(b != NULL)
-                    {
-                        b->position.x = e->position.x;
-                        b->position.y = e->position.y + 20;
-                        SET_COLLIDER_POS(b->bulletCollider, b->position)
-                        b->direction = (Vector2){0, 1};
-
-                        myCol_AddToVectorList(&__activeBullets, &b);
-                    }
+                // Shoot
+                if(__elapsedfireRate <= 0)
+                {
+                    __Shoot(e);
                 }
             }
         }
         else
         {
-            // Move
-            for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+            __MoveEnemy(e);
+
+            if(!e->isInPosition)
             {
-                Enemy_t* e;
-                myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
-                e->position.y += __speed * GetFrameTime();
-                SET_COLLIDER_POS(e->enemyCollider, e->position)
+                __SetInvicibleColor(e);
 
-                float a = sinf(GetTime() * 1000 * GetFrameTime()) * 80 + 125;
-                e->color = (Color){ 255, 255, 255, (uint8_t)a};
-
-                if(!e->isInPosition && e->position.y > __yPosToReach)
+                if( (e->position.x > 0 || e->position.x < GetScreenWidth()) && 
+                    (e->position.y > 0 || e->position.y < GetScreenHeight()))
+                    {
+                        e->isInvicible = false;
+                        e->isInPosition = true;
+                    }
+            }
+            else
+            {
+                // Shoot
+                if(__elapsedfireRate <= 0)
                 {
-                    ++__numOfDoneWithMovement;
-                    e->isInPosition = true;
+                    __Shoot(e);
                 }
             }
         }
     }
-    else
+
+    if(__elapsedfireRate <= 0)
     {
-        
-        // Spawn
+        __elapsedfireRate = __fireRate;
+    }
 
-        __elapsedfireRate = 0;
-        int numEnemiesSpawned = 0;
-        __Spawn(&numEnemiesSpawned);
 
-        __areEnemiesSpawned = true;
-        __enemiesAlive = numEnemiesSpawned;
-        __numOfDoneWithMovement = 0;
-    }   
+    // Spawn
+    if(__enemiesAlive == 0)
+    {
+        // Spawn a new Pattern
+        __enemiesReady = 0;
+
+        float groupLenght = 0; 
+        VectorList_t pList;
+        myCol_CreateVectorList(sizeof(Pattern_t), &pList);
+        __GetRandomPatterns(&pList, &groupLenght);
+
+        float emptySpace = GetScreenWidth() - groupLenght;
+        float groupXOffset = emptySpace / (myCol_VectorListCount(&pList) + 1);
+        float currentPatternLenght = 0;
+
+        for(size_t i = 0; i < myCol_VectorListCount(&pList); ++i)
+        {
+            Pattern_t p;
+            myCol_GetItemFromVectorList(&pList, i, &p);
+            p.startPos.x = groupXOffset + currentPatternLenght + groupXOffset * i;
+
+            __SpawnPattern(&p);
+
+            currentPatternLenght += p.lenght;
+        }
+
+        myCol_DestroyVectorList(&pList);
+    }
+
+    // else 
+    // Spawn Boss
 
     UpdateBullets(&__activeBullets, &__bQueue);
 }
@@ -399,7 +489,7 @@ void DrawEnemy()
         Enemy_t* e;
         myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
         DrawSprite(__getCurrentSprite(e->enemyType), e->position, 0, e->color);
-        //DrawEnemyCollider(e);
+        DrawEnemyCollider(e);
     } 
 
     DrawBullets(&__activeBullets);
