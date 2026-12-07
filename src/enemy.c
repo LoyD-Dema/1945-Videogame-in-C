@@ -10,7 +10,7 @@
 
 
 static Sprite_t __sprites[3][3];
-static Sprite_t __explosionSprites[6];
+static Sprite_t __explosionSprites[7];
 
 // Patterns
 static Pattern_t patterns[4];
@@ -39,7 +39,6 @@ static int __enemiesReady;
 static int __enemiesAlive;
 static float __yTreshold;
 
-
 #pragma region Private Functions
 
 static bool __CompareTwoEnemy(const void* e1, const void* e2)
@@ -60,10 +59,10 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
 
     OnEnemyDie(e);
     RemoveCollider(self);
-    myCol_RemoveItemFromVectorList(&__activeEnemies, e, __CompareTwoEnemy);
-    myCol_Enqueue(&__eQueue, &e);
+    e->direction = Vector2Zero();
+    e->enemyType = ENEMYTYPE_Dead;
     PlaySound(__deathSound);
-
+    
 
     if(e->enemyType == ENEMYTYPE_Active)
     {
@@ -113,17 +112,31 @@ static void __GetRandomPatterns(VectorList_t* outPatterns, float* outGroupLenght
 
 
 
-static Sprite_t __getCurrentSprite(ClassType_t type)
+static Sprite_t __getCurrentSprite(ClassType_t classType, EnemyType_t enemyType, Enemy_t* e)
 {
+    if(enemyType == ENEMYTYPE_Dead)
+    {
+        int count = sizeof(__explosionSprites) / sizeof(__explosionSprites[0]);
+        int frame = GetFrameCounter() % count;
+        if(frame == count - 1)
+        {
+            // Anim end
+            myCol_RemoveItemFromVectorList(&__activeEnemies, e, __CompareTwoEnemy);
+            myCol_Enqueue(&__eQueue, &e);
+        }    
+
+        return __explosionSprites[frame];
+    }
+
     switch(GetFrameCounter() % (sizeof(__sprites[0]) / sizeof(__sprites[0][0])))
     {
         default:
         case 0:
-            return __sprites[type][0];
+            return __sprites[classType][0];
         case 1:
-            return __sprites[type][1];
+            return __sprites[classType][1];
         case 2:
-            return __sprites[type][2];
+            return __sprites[classType][2];
     }
 }
 
@@ -139,7 +152,7 @@ static void __CreateEnemy(Enemy_t** outE)
     e->enemyType = ENEMYTYPE_Active;
     e->classType = CLASSTYPE_Easy;
     e->score = 0;
-    e->sprite = __getCurrentSprite(CLASSTYPE_Easy);
+    e->sprite = __getCurrentSprite(CLASSTYPE_Easy, e->enemyType, e);
     e->color = WHITE;
 
     e->rotation = DirectionToAngle(e->direction);
@@ -329,7 +342,14 @@ void InitEnemy()
     __sprites[2][0] = (Sprite_t){301, 466, size, size, CENTERED_PIVOT};
     __sprites[2][1] = (Sprite_t){334, 466, size, size, CENTERED_PIVOT};
     __sprites[2][2] = (Sprite_t){367, 466, size, size, CENTERED_PIVOT};
-    
+
+    __explosionSprites[0] = (Sprite_t){70, 169, 32, 32, CENTERED_PIVOT};
+    __explosionSprites[1] = (Sprite_t){103, 169, 32, 32, CENTERED_PIVOT};
+    __explosionSprites[2] = (Sprite_t){136, 169, 32, 32, CENTERED_PIVOT};
+    __explosionSprites[3] = (Sprite_t){169, 169, 32, 32, CENTERED_PIVOT};
+    __explosionSprites[4] = (Sprite_t){202, 169, 32, 32, CENTERED_PIVOT};
+    __explosionSprites[5] = (Sprite_t){235, 169, 32, 32, CENTERED_PIVOT};
+    __explosionSprites[6] = (Sprite_t){235, 169, 32, 32, CENTERED_PIVOT};
     
     // Params
     __speed = 200;
@@ -452,7 +472,7 @@ void UpdateEnemy()
                 }
             }
         }
-        else
+        else if(e->enemyType == ENEMYTYPE_Passive)
         {
             __MoveEnemy(e);
 
@@ -477,6 +497,10 @@ void UpdateEnemy()
                     __Shoot(e);
                 }
             }
+        }
+        else if(e->enemyType == ENEMYTYPE_Dead)
+        {
+            
         }
     }
 
@@ -554,7 +578,7 @@ void DrawEnemy()
     {
         Enemy_t* e;
         myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
-        DrawSprite(__getCurrentSprite(e->classType), e->position, e->rotation, e->color);
+        DrawSprite(__getCurrentSprite(e->classType, e->enemyType, e), e->position, e->rotation, e->color);
         //DrawEnemyCollider(e);
     } 
 

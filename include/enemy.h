@@ -9,6 +9,7 @@
 typedef enum EnemyType{
     ENEMYTYPE_Active,
     ENEMYTYPE_Passive,
+    ENEMYTYPE_Dead,
 } EnemyType_t;
 
 
