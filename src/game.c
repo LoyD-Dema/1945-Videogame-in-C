@@ -1,4 +1,3 @@
-#include "raylib.h"
 #include "game.h"
 #include "spriteHandler.h"
 #include "player.h"
@@ -49,8 +48,8 @@ static void __InitScene()
     InitBullet();
 
     // Player
-    InitPlayer((Vector2){screenWidth * 0.5f, screenHeight - 350}, 250.0f, 
-                (Vector2){screenWidth * 0.5f - 100, 75});
+    InitPlayer((Vector2){screenWidth * 0.5f, screenHeight * 0.5f}, 250.0f, 
+                (Vector2){screenWidth * 0.5f - 50, 200});
     // Enemy
     InitEnemy();
 
@@ -291,7 +290,17 @@ void OnPlayerDie()
     StopMusicStream(__backgroudMusic);
 }
 
+float DirectionToAngle(Vector2 dir)
+{
+    float angle = atan2f(dir.y, dir.x) * RAD2DEG;   
+    if (angle < 0) angle += 360.0f;                
+    return angle;
+}
 
+Vector2 GM_GetPlayerPos()
+{
+    return GetPlayerPos();
+}
 
     
     

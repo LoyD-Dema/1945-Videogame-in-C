@@ -2,6 +2,7 @@
 #define GAME_H
 
 #include "my_collection.h"
+#include "raylib.h"
 
 typedef void (*UpdateFn_t)();
 typedef struct Enemy Enemy_t;
@@ -20,5 +21,8 @@ void Gameloop();
 void OnEnemyDie(Enemy_t* e);
 void OnPlayerDie();
 
+
+float DirectionToAngle(Vector2 dir);
+Vector2 GM_GetPlayerPos();
 
 #endif // GAME_H

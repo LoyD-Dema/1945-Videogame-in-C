@@ -23,6 +23,7 @@ typedef struct Enemy{
     bool isInvicible;
     bool isInPosition;
 
+    float rotation;
     Vector2 position;
     Vector2 direction;
     BoxCollider_t enemyCollider;

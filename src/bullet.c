@@ -55,6 +55,7 @@ void UpdateBullets(VectorList_t* v, Queue_t* q)
             continue;
         }
         
+        b->position.x += b->speed * b->direction.x * GetFrameTime();
         b->position.y += b->speed * b->direction.y * GetFrameTime();
         SET_COLLIDER_POS(b->bulletCollider, b->position);
     }

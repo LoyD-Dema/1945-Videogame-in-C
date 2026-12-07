@@ -6,13 +6,14 @@
 #include <stdlib.h>
 #include <math.h>
 #include "audio.h"
+#include "raymath.h"
 
 
 static Sprite_t __sprites[3][3];
 static Sprite_t __explosionSprites[6];
 
 // Patterns
-static Pattern_t patterns[2];
+static Pattern_t patterns[4];
 
 // Collections
 static Queue_t __eQueue;
@@ -37,6 +38,9 @@ static float __baseBulleSpeed;
 static int __enemiesReady;
 static int __enemiesAlive;
 static float __yTreshold;
+
+
+#pragma region Private Functions
 
 static bool __CompareTwoEnemy(const void* e1, const void* e2)
 {
@@ -107,19 +111,19 @@ static void __GetRandomPatterns(VectorList_t* outPatterns, float* outGroupLenght
     *outGroupLenght = totLenght;
 }
 
-#pragma region Private Functions
 
-static Sprite_t __getCurrentSprite(int enemyType)
+
+static Sprite_t __getCurrentSprite(ClassType_t type)
 {
     switch(GetFrameCounter() % (sizeof(__sprites[0]) / sizeof(__sprites[0][0])))
     {
         default:
         case 0:
-            return __sprites[enemyType][0];
+            return __sprites[type][0];
         case 1:
-            return __sprites[enemyType][1];
+            return __sprites[type][1];
         case 2:
-            return __sprites[enemyType][2];
+            return __sprites[type][2];
     }
 }
 
@@ -135,8 +139,10 @@ static void __CreateEnemy(Enemy_t** outE)
     e->enemyType = ENEMYTYPE_Active;
     e->classType = CLASSTYPE_Easy;
     e->score = 0;
-    e->sprite = __getCurrentSprite(0);
+    e->sprite = __getCurrentSprite(CLASSTYPE_Easy);
     e->color = WHITE;
+
+    e->rotation = DirectionToAngle(e->direction);
 
     // Collider
     e->enemyCollider.offset = e->sprite.pivot;
@@ -162,7 +168,7 @@ static void __CreateEnemies(Queue_t* q)
     }
 }
 
-// Update
+// Spawning and Movement
 
 void __MoveEnemy(Enemy_t* e)
 {
@@ -216,7 +222,7 @@ static uint32_t __GetScore(ClassType_t t)
     }
 }
 
-static void __SpawnEnemy(Vector2 offset, Pattern_t* p)
+static void __SpawnEnemy(Vector2 position, Vector2 dir, ClassType_t classType, EnemyType_t enemyType)
 {
     // Get an Enemy
     Enemy_t* e = NULL;
@@ -228,50 +234,61 @@ static void __SpawnEnemy(Vector2 offset, Pattern_t* p)
     e->isInvicible = true;
     e->isInPosition = false;
 
-    e->enemyType = ENEMYTYPE_Active;
-    e->classType = p->classType;
-    e->score = __GetScore(e->classType);
+    e->enemyType = enemyType;
+    e->classType = classType;
+    e->score = __GetScore(classType);
 
-    float xPos = offset.x + p->enemySize.x * p->enemyPivot.x;
-    float yPos = offset.y + p->enemySize.y * p->enemyPivot.y;
-    e->position = (Vector2){xPos, yPos};        
+    
+    e->position = position;        
     SET_COLLIDER_POS(e->enemyCollider, e->position);
-    e->direction = (Vector2){0, 1};
-    e->color = (Color){ 255, 255, 255, 255 };
+    e->direction = dir;
+    e->color = WHITE;
 
-    __enemiesAlive++;
 
     myCol_AddToVectorList(&__activeEnemies, &e);
     AddCollider(&e->enemyCollider);
 }
+
+static Vector2 __GetPatternStep(const Pattern_t* p)
+{
+    Vector2 s = GetScale();
+    return (Vector2){ (p->enemySize.x + p->offset.x) * s.x,
+                      (p->enemySize.y + p->offset.y) * s.y };
+}
+
 static void __SpawnWithGridPattern(const Pattern_t* p)
 {
-    for (int y = 0; y < p->row; ++y)
-    {
-        float yOffset = p->startPos.y + (p->enemySize.y + p->offset.y) * y;
+    const Vector2 step  = __GetPatternStep(p);
+    const Vector2 pivot = { p->enemySize.x * p->enemyPivot.x * GetScale().x,
+                            p->enemySize.y * p->enemyPivot.y * GetScale().y };
 
+    for (int y = 0; y < p->row; ++y)
         for (int x = 0; x < p->col; ++x)
         {
-            float xOffset = p->startPos.x + (p->enemySize.x + p->offset.x) * x;
-
-            __SpawnEnemy((Vector2){xOffset, yOffset}, p);
+            Vector2 pos = { p->startPos.x + step.x * x + pivot.x,
+                            p->startPos.y + step.y * y + pivot.y };
+            __SpawnEnemy(pos, (Vector2){0, 1}, p->classType, ENEMYTYPE_Active);
+            __enemiesAlive++;
         }
-    }
 }
 
 static void __SpawnWithPyramidPattern(const Pattern_t* p)
 {
+    const Vector2 step  = __GetPatternStep(p);
+    const Vector2 pivot = { p->enemySize.x * p->enemyPivot.x * GetScale().x,
+                            p->enemySize.y * p->enemyPivot.y * GetScale().y };
+
     for (int y = 0; y < p->row; ++y)
     {
-        float yOffset = p->startPos.y + (p->enemySize.y + p->offset.y) * y;
-        int col = p->col - y;
+        int cols = p->col - y;
+        float rowShift = y * step.x * 0.5f;
 
-        for (int x = 0; x < col; ++x)
+        for (int x = 0; x < cols; ++x)
         {
-            float startX = p->startPos.x + y * (p->enemySize.x + p->offset.x) * 0.5f;
-            float xOffset = startX + (p->enemySize.x + p->offset.x) * x;
-
-            __SpawnEnemy((Vector2){xOffset, yOffset}, p);
+            Vector2 pos = { p->startPos.x + rowShift + step.x * x + pivot.x,
+                            p->startPos.y + step.y * y + pivot.y };
+            __SpawnEnemy(pos, (Vector2){0, 1}, p->classType, ENEMYTYPE_Active);
+            __enemiesAlive++;
         }
     }
 }
@@ -315,7 +332,7 @@ void InitEnemy()
     
     
     // Params
-    __speed = 150;
+    __speed = 200;
     __fireRate = 0.8f;
     __elapsedfireRate = 0;
     __deathSound = LoadAudioSound("snd_explosion1");
@@ -325,7 +342,7 @@ void InitEnemy()
 
     // Bullets params
     __baseBulletDamage = 15;
-    __baseBulleSpeed = 250;
+    __baseBulleSpeed = 350;
     
     __enemiesReady = 0;
     __enemiesAlive = 0;
@@ -346,7 +363,7 @@ void InitEnemy()
     // patterns
     patterns[0] = (Pattern_t){  2,
                                 3,
-                                (Vector2){size * GetScale().x, size * GetScale().y},
+                                (Vector2){size, size},
                                 CENTERED_PIVOT,
                                 (Vector2){20, 20},
                                 (Vector2){-100, -100},
@@ -356,13 +373,33 @@ void InitEnemy()
                                 
     patterns[1] = (Pattern_t){  3,
                                 3,
-                                (Vector2){size * GetScale().x, size * GetScale().y},
+                                (Vector2){size, size},
                                 CENTERED_PIVOT,
                                 (Vector2){20, 10},
                                 (Vector2){-100, -100},
                                 PATTERN_PYRAMID,
                                 CLASSTYPE_Normal,
-                                0 };                         
+                                0 };      
+
+    patterns[2] = (Pattern_t){  3,
+                                2,
+                                (Vector2){size, size},
+                                CENTERED_PIVOT,
+                                (Vector2){30, 8},
+                                (Vector2){-100, -100},
+                                PATTERN_PYRAMID,
+                                CLASSTYPE_Hard,
+                                0 };        
+                                
+    patterns[3] = (Pattern_t){  3,
+                                1,
+                                (Vector2){size, size},
+                                CENTERED_PIVOT,
+                                (Vector2){50, 0},
+                                (Vector2){-100, -100},
+                                PATTERN_GRID,
+                                CLASSTYPE_Normal,
+                                0 }; 
 }
 
 void UpdateEnemy()
@@ -426,12 +463,14 @@ void UpdateEnemy()
                 if( (e->position.x > 0 || e->position.x < GetScreenWidth()) && 
                     (e->position.y > 0 || e->position.y < GetScreenHeight()))
                     {
-                        e->isInvicible = false;
                         e->isInPosition = true;
+                        e->isInvicible = false;
+                        e->color = WHITE;   
                     }
             }
             else
             {
+
                 // Shoot
                 if(__elapsedfireRate <= 0)
                 {
@@ -476,6 +515,33 @@ void UpdateEnemy()
         myCol_DestroyVectorList(&pList);
     }
 
+    __elapsedSpawRate -= GetFrameTime();
+    TraceLog(LOG_INFO, "TIME: %f", __elapsedSpawRate);
+
+    if(__elapsedSpawRate <= 0)
+    {
+        int value = GetRandomValue(0, 1);
+        int yPos = GetRandomValue(0, 50);
+
+        Vector2 pos = Vector2Zero();
+
+        if(value == 0)
+        {
+            pos = (Vector2){-100, yPos};
+        }
+
+        if(value == 1)
+        {
+            pos = (Vector2){screenWidth + 100, yPos};
+        }
+
+        Vector2 enemeyToPlayer = Vector2Subtract(GM_GetPlayerPos(), pos);
+        Vector2 dir = Vector2Normalize(enemeyToPlayer);
+        __SpawnEnemy(pos, dir, CLASSTYPE_Hard, ENEMYTYPE_Passive);
+
+        __elapsedSpawRate = __spawnRate;
+    }
+
     // else 
     // Spawn Boss
 
@@ -488,8 +554,8 @@ void DrawEnemy()
     {
         Enemy_t* e;
         myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
-        DrawSprite(__getCurrentSprite(e->enemyType), e->position, 0, e->color);
-        DrawEnemyCollider(e);
+        DrawSprite(__getCurrentSprite(e->classType), e->position, e->rotation, e->color);
+        //DrawEnemyCollider(e);
     } 
 
     DrawBullets(&__activeBullets);
