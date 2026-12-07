@@ -7,8 +7,8 @@
 #include "physic.h"
 
 typedef enum BulletType {
-    Player,
-    Enemy,
+    BULLET_TYPE_Player,
+    BULLET_TYPE_Enemy,
 } BulletType_t;
 
 typedef struct Bullet {

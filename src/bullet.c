@@ -13,9 +13,9 @@ static Sprite_t __GetBulletSprite(BulletType_t type)
     switch (type)
     {
         default:
-        case Player:
+        case BULLET_TYPE_Player:
             return __playerBulletSprite;
-        case Enemy:
+        case BULLET_TYPE_Enemy:
             return __enemyBulletSprite;
     }   
 }
@@ -104,8 +104,8 @@ void CreateBullet(Bullet_t** outB, BulletType_t type, float damage, float speed,
     b->bulletCollider.collider = (Rectangle){0, 0, (b->sprite.width - 15) * GetScale().x, (b->sprite.height - 15) * GetScale().y}; 
     SET_COLLIDER_POS(b->bulletCollider, b->position)
 
-    b->bulletCollider.layer = (type == Player) ? (LAYER_PlayerBullet) : (LAYER_EnemyBullet);
-    b->bulletCollider.mask = (type == Player) ? (LAYER_Enemy | LAYER_EnemyBullet) : (LAYER_Player | LAYER_PlayerBullet);
+    b->bulletCollider.layer = (type == BULLET_TYPE_Player) ? (LAYER_PlayerBullet) : (LAYER_EnemyBullet);
+    b->bulletCollider.mask = (type == BULLET_TYPE_Player) ? (LAYER_Enemy | LAYER_EnemyBullet) : (LAYER_Player | LAYER_PlayerBullet);
     b->bulletCollider.owner = b;
     b->bulletCollider.onHit = OnCollision;
     b->bulletCollider.isActive = false;

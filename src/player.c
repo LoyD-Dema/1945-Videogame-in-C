@@ -85,7 +85,7 @@ static void __Shoot()
     Bullet_t* b = NULL;
     if(!GetBullet(&__bQueue, &b))
     {
-        CreateBullet(&b, Player, __baseBulletDamage, __baseBulletSpeed, __OnCollisionBullets);
+        CreateBullet(&b, BULLET_TYPE_Player, __baseBulletDamage, __baseBulletSpeed, __OnCollisionBullets);
         AddCollider(&b->bulletCollider);
     }
     
@@ -233,7 +233,7 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     b.baseDamage = 10;
     b.speed = 450;
 
-    CreateBullets(&__bQueue, Player, __baseBulletDamage, __baseBulletSpeed, __OnCollisionBullets);
+    CreateBullets(&__bQueue, BULLET_TYPE_Player, __baseBulletDamage, __baseBulletSpeed, __OnCollisionBullets);
 
     myCol_CreateVectorList(sizeof(Bullet_t*),&__activeBullets);
     UpdateFn_t updateFn = UpdatePlayer;
