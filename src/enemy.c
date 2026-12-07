@@ -60,15 +60,15 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
     OnEnemyDie(e);
     RemoveCollider(self);
     e->direction = Vector2Zero();
-    e->enemyType = ENEMYTYPE_Dead;
     PlaySound(__deathSound);
     
-
     if(e->enemyType == ENEMYTYPE_Active)
     {
         --__enemiesReady;
         --__enemiesAlive;
     }
+    
+    e->enemyType = ENEMYTYPE_Dead;
 }
 static void __OnCollisionBullets(BoxCollider_t* self, BoxCollider_t* other)
 {
