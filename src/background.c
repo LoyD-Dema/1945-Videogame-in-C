@@ -34,16 +34,13 @@ Sprite_t __GetCurrentBgSprite()
 
 Sprite_t __GetRandomIslandSprite()
 {
-    srand(GetTime());
-    int i = rand() % 2;
+    int i = GetRandomValue(0, 2);
     return islandsprites[i];
 }
 
 float __GetRandomTimerToSpawnInc(float baseTimer, int min, int max)
 {
-    srand(GetTime());
-    return baseTimer + 
-           (rand() % (max - min + 1) + min);
+    return baseTimer + GetRandomValue(min, max);
 }
 
 void __SpawnRandomIsland()
@@ -53,7 +50,6 @@ void __SpawnRandomIsland()
 
     __islands[__currentIslandIndex].isActive = true;
     
-    SetRandomSeed(GetTime());
     int spritesCountMinOne = (sizeof(islandsprites) / sizeof(islandsprites[0])) - 1;
     int randomSpriteI = GetRandomValue(0, spritesCountMinOne);
     __islands[__currentIslandIndex].spriteIndex = randomSpriteI; 
