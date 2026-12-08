@@ -22,7 +22,7 @@ void OnEnemyDie(Enemy_t* e);
 void OnPlayerDie();
 
 
-float DirectionToAngle(Vector2 dir);
+float DirectionToAngle(Vector2 dir, float offset);
 Vector2 GM_GetPlayerPos();
 
 #endif // GAME_H

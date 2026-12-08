@@ -161,7 +161,7 @@ static void __CreateEnemy(Enemy_t** outE)
     e->sprite = __GetCurrentSprite(e);
     e->color = WHITE;
 
-    e->rotation = DirectionToAngle(e->direction);
+    e->rotation = DirectionToAngle(e->direction, 90);
 
     // Collider
     e->enemyCollider.offset = e->sprite.pivot;
@@ -254,15 +254,15 @@ static void __SpawnEnemy(Vector2 position, Vector2 dir, ClassType_t classType, E
 
     e->isInvicible = true;
     e->isInPosition = false;
-
+    
     e->enemyType = enemyType;
     e->classType = classType;
     e->score = __GetScore(classType);
-
     
     e->position = position;        
     SET_COLLIDER_POS(e->enemyCollider, e->position);
     e->direction = dir;
+    e->rotation = DirectionToAngle(e->direction, 90);
     e->color = WHITE;
     e->planeAnim.isFinished = false;
     e->explosionAnim.isFinished = false;
@@ -558,9 +558,8 @@ void UpdateEnemy()
         myCol_DestroyVectorList(&pList);
     }
 
+    // Spawn passive enemy
     __elapsedSpawRate -= GetFrameTime();
-    TraceLog(LOG_INFO, "TIME: %f", __elapsedSpawRate);
-
     if(__elapsedSpawRate <= 0)
     {
         int value = GetRandomValue(0, 1);

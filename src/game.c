@@ -7,6 +7,7 @@
 #include "enemy.h"
 #include "stdint.h"
 #include "audio.h"
+#include "math.h"
 
 const int screenWidth = 1280; //640
 const int screenHeight =  960; //480
@@ -287,11 +288,10 @@ void OnPlayerDie()
     StopMusicStream(__backgroudMusic);
 }
 
-float DirectionToAngle(Vector2 dir)
+float DirectionToAngle(Vector2 dir, float offset)
 {
-    float angle = atan2f(dir.y, dir.x) * RAD2DEG;   
-    if (angle < 0) angle += 360.0f;                
-    return angle;
+    float angle = atan2f(dir.y, dir.x) * RAD2DEG - offset;
+    return fmodf(fmodf(angle, 360.0f) + 360.0f, 360.0f);
 }
 
 Vector2 GM_GetPlayerPos()
