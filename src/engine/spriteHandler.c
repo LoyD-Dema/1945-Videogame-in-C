@@ -1,29 +1,13 @@
 #include "spriteHandler.h"
 
 static Texture2D __atlas;
-static float __framesPerSecond = 0.1f;
-static float __timeFramePerSecond;
-static int __frameCounter = 0;
 static float __xScale = 1.0f;
 static float __yScale = 1.0f;
 
 
-void InitSpriteHandler(float framesPerSecond)
+void InitSpriteHandler()
 {
     __atlas = LoadTexture("resources/1945_atlas.png");
-    __timeFramePerSecond = __timeFramePerSecond;
-    __framesPerSecond = framesPerSecond;
-    __frameCounter = 0;
-}
-
-void UpdateFrameCounter()
-{
-    __timeFramePerSecond -= GetFrameTime();
-    if(__timeFramePerSecond <= 0)
-    {
-        ++__frameCounter;
-        __timeFramePerSecond = __framesPerSecond;
-    }
 }
 
 void DrawSprite(Sprite_t sprite, Vector2 position, float rotation, Color color)
@@ -46,23 +30,6 @@ void DrawSpriteScaled(Sprite_t sprite, Vector2 position, Vector2 scale, float ro
                     color); 
 }
 
-void ChangeScale(Vector2 scale)
-{
-    __xScale = scale.x;
-    __yScale = scale.y;
-}
-
-Vector2 GetScale()
-{
-    return (Vector2){__xScale, __yScale};
-}
-
-char GetFrameCounter()
-{
-    return __frameCounter;
-}
-
-
 void DrawSpriteTiled(Sprite_t sprite, Vector2 startPos, float rotation, float width, float height, Color color)
 {
     for (int i = 0; i < width; ++i)
@@ -75,4 +42,18 @@ void DrawSpriteTiled(Sprite_t sprite, Vector2 startPos, float rotation, float wi
         }
     }
 }
+
+void ChangeScale(Vector2 scale)
+{
+    __xScale = scale.x;
+    __yScale = scale.y;
+}
+
+Vector2 GetScale()
+{
+    return (Vector2){__xScale, __yScale};
+}
+
+
+
 
