@@ -5,12 +5,14 @@
 #include "game.h"
 #include "UI.h"
 #include "audio.h"
+#include "animation.h"
 
 static char __currentSprite = 0;
 static Vector2 __confiens;
 static Vector2 __startPos;
 static Vector2 __velocity;
 static Vector2 __playerPos;
+static Anim_t planeAnim;
 
 static float __baseBulletDamage;
 static float __baseBulletSpeed;
@@ -135,16 +137,7 @@ static void __ConfinePlayer()
 
 Sprite_t __GetCurrentPlayerSprite()
 {
-    switch(GetFrameCounter() % (sizeof(playerSprites) / sizeof(playerSprites[0])))
-    {
-        default:
-        case 0:
-            return playerSprites[0];
-        case 1:
-            return playerSprites[1];
-        case 2:
-            return playerSprites[2];
-    }
+    return playerSprites[planeAnim.frame];
 }
 
 void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
@@ -212,6 +205,13 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
     playerSprites[0] =  (Sprite_t){ 301, 103, width, height, CENTERED_PIVOT};
     playerSprites[1] =  (Sprite_t){ 301, 169, width, height, CENTERED_PIVOT};
     playerSprites[2] =  (Sprite_t){ 301, 235, width, height, CENTERED_PIVOT};   
+
+    InitAnimation(  &planeAnim, 
+                    true,
+                    3,
+                    0.15f,
+                    NULL,
+                    NULL);
 
     // Collider
     playerBoxCollider.offset = (Vector2){__GetCurrentPlayerSprite().pivot.x, 0.9};
@@ -284,6 +284,8 @@ void UpdatePlayer()
             __color = WHITE;
         }
     }
+
+    UpdateAnimation(&planeAnim);
 }
 
 

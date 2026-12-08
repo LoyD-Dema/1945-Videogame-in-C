@@ -5,6 +5,7 @@
 #include "raylib.h"
 #include "spriteHandler.h"
 #include "physic.h"
+#include "animation.h"
 
 typedef enum EnemyType{
     ENEMYTYPE_Active,
@@ -33,6 +34,9 @@ typedef struct Enemy{
     uint32_t score;
     Sprite_t sprite;
     Color color;
+
+    Anim_t planeAnim;
+    Anim_t explosionAnim;
 
 } Enemy_t;
 

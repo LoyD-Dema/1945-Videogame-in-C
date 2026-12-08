@@ -1,5 +1,5 @@
 #include "background.h"
-#include "stdlib.h"
+#include "animation.h"
 
 static Vector2 __startPos;
 static Vector2 __currenPos;
@@ -16,20 +16,15 @@ typedef struct Island{
 Sprite_t waterSprites[2];
 Sprite_t islandsprites[3];
 
+Anim_t waterAnim;
+
 static Island_t __islands[10];
 static int __currentIslandIndex;
 
 // Private funcions
 Sprite_t __GetCurrentBgSprite()
 {
-    switch(GetFrameCounter() % (sizeof(waterSprites) / sizeof(waterSprites[0])))
-    {
-        default:
-        case 0:
-            return waterSprites[0];
-        case 1:
-            return waterSprites[1];
-    }
+    return waterSprites[waterAnim.frame];
 }
 
 Sprite_t __GetRandomIslandSprite()
@@ -77,6 +72,8 @@ void InitBackground()
     islandsprites[0] = (Sprite_t){103, 499, 64, 64, CENTERED_PIVOT};
     islandsprites[1] = (Sprite_t){168, 499, 64, 64, CENTERED_PIVOT};
     islandsprites[2] = (Sprite_t){233, 499, 64, 64, CENTERED_PIVOT};
+
+    InitAnimation(&waterAnim, true, 2, 0.25f, NULL, NULL);
 
     __startPos = (Vector2){0, -128};
     __currenPos = __startPos;
@@ -127,6 +124,8 @@ void UpdateBackground()
 
         __islands[i].position.y += __speed * GetFrameTime();
     }
+
+    UpdateAnimation(&waterAnim);
 }
 
 void DrawBackground()

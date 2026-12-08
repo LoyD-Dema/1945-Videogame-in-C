@@ -41,7 +41,7 @@ static void __InitScene()
     InitPhysic();
 
     // SpriteHandler
-    InitSpriteHandler(0.15f);
+    InitSpriteHandler();
     ChangeScale((Vector2){2.0f, 2.0f});
 
     // Bullet
@@ -80,9 +80,6 @@ static void __Input()
 
 static void __Update()
 {
-    
-    // SpriteHandler
-    UpdateFrameCounter();
     
     for(size_t i = 0; i < myCol_VectorListCount(&UpdateList); ++i)
     {

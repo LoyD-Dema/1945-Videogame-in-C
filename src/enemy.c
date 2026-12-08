@@ -60,6 +60,7 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
     OnEnemyDie(e);
     RemoveCollider(self);
     e->direction = Vector2Zero();
+    e->planeAnim.isFinished = true;
     PlaySound(__deathSound);
     
     if(e->enemyType == ENEMYTYPE_Active)
@@ -110,39 +111,44 @@ static void __GetRandomPatterns(VectorList_t* outPatterns, float* outGroupLenght
     *outGroupLenght = totLenght;
 }
 
-
-
-static Sprite_t __getCurrentSprite(ClassType_t classType, EnemyType_t enemyType, Enemy_t* e)
+static Sprite_t __GetCurrentSprite(Enemy_t* e)
 {
-    if(enemyType == ENEMYTYPE_Dead)
+    if(e->enemyType == ENEMYTYPE_Dead)
     {
-        int count = sizeof(__explosionSprites) / sizeof(__explosionSprites[0]);
-        int frame = GetFrameCounter() % count;
-        if(frame == count - 1)
-        {
-            // Anim end
-            myCol_RemoveItemFromVectorList(&__activeEnemies, e, __CompareTwoEnemy);
-            myCol_Enqueue(&__eQueue, &e);
-        }    
-
-        return __explosionSprites[frame];
+        return __explosionSprites[e->explosionAnim.frame];
     }
-
-    switch(GetFrameCounter() % (sizeof(__sprites[0]) / sizeof(__sprites[0][0])))
+    else
     {
-        default:
-        case 0:
-            return __sprites[classType][0];
-        case 1:
-            return __sprites[classType][1];
-        case 2:
-            return __sprites[classType][2];
+        return __sprites[e->classType][e->planeAnim.frame];
     }
+}
+
+static void __Die(void* owner)
+{
+    Enemy_t* e = (Enemy_t*)owner;
+
+    myCol_RemoveItemFromVectorList(&__activeEnemies, e, __CompareTwoEnemy);
+    myCol_Enqueue(&__eQueue, &e);
 }
 
 static void __CreateEnemy(Enemy_t** outE)
 {
     Enemy_t* e = (Enemy_t*)malloc(sizeof(Enemy_t));          // Non tanto cache friendly
+
+
+    // Animations
+    InitAnimation(  &e->planeAnim, 
+                    true, 
+                    (sizeof(__sprites[0]) / sizeof(__sprites[0][0])),  
+                    0.2f,
+                    NULL, 
+                    e);
+    InitAnimation(  &e->explosionAnim, 
+                    false, 
+                    (sizeof(__explosionSprites) / sizeof(__explosionSprites[0])),  
+                    0.2f,
+                    __Die, 
+                    e);
 
     e->isInvicible = false;
     e->isInPosition = false;
@@ -152,7 +158,7 @@ static void __CreateEnemy(Enemy_t** outE)
     e->enemyType = ENEMYTYPE_Active;
     e->classType = CLASSTYPE_Easy;
     e->score = 0;
-    e->sprite = __getCurrentSprite(CLASSTYPE_Easy, e->enemyType, e);
+    e->sprite = __GetCurrentSprite(e);
     e->color = WHITE;
 
     e->rotation = DirectionToAngle(e->direction);
@@ -165,6 +171,8 @@ static void __CreateEnemy(Enemy_t** outE)
     e->enemyCollider.mask = LAYER_PlayerBullet;
     e->enemyCollider.owner = e;
     e->enemyCollider.onHit = __OnCollision;
+
+    
 
     *outE = e;
 }
@@ -256,7 +264,8 @@ static void __SpawnEnemy(Vector2 position, Vector2 dir, ClassType_t classType, E
     SET_COLLIDER_POS(e->enemyCollider, e->position);
     e->direction = dir;
     e->color = WHITE;
-
+    e->planeAnim.isFinished = false;
+    e->explosionAnim.isFinished = false;
 
     myCol_AddToVectorList(&__activeEnemies, &e);
     AddCollider(&e->enemyCollider);
@@ -350,7 +359,7 @@ void InitEnemy()
     __explosionSprites[4] = (Sprite_t){202, 169, 32, 32, CENTERED_PIVOT};
     __explosionSprites[5] = (Sprite_t){235, 169, 32, 32, CENTERED_PIVOT};
     __explosionSprites[6] = (Sprite_t){235, 169, 32, 32, CENTERED_PIVOT};
-    
+
     // Params
     __speed = 200;
     __fireRate = 0.8f;
@@ -439,6 +448,16 @@ void UpdateEnemy()
         {   
             TraceLog(LOG_ERROR, "%s: Trying to get an Enemy that isn't in the list", __FUNCTION__);
             exit(-1);
+        }
+
+        // Update Animations
+        if(!e->planeAnim.isFinished)
+        {
+            UpdateAnimation(&e->planeAnim);
+        }
+        else
+        {
+            UpdateAnimation(&e->explosionAnim);
         }
 
         if(e->enemyType == ENEMYTYPE_Active)
@@ -578,7 +597,7 @@ void DrawEnemy()
     {
         Enemy_t* e;
         myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
-        DrawSprite(__getCurrentSprite(e->classType, e->enemyType, e), e->position, e->rotation, e->color);
+        DrawSprite(__GetCurrentSprite(e), e->position, e->rotation, e->color);
         //DrawEnemyCollider(e);
     } 
 

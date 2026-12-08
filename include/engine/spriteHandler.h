@@ -23,7 +23,7 @@ typedef struct Sprite {
 
 } Sprite_t;
 
-void InitSpriteHandler(float framesPerSecond);
+void InitSpriteHandler();
 void DrawSprite(Sprite_t sprite, Vector2 position, float rotation, Color color);
 void DrawSpriteScaled(Sprite_t sprite, Vector2 position, Vector2 scale, float rotation, Color color);
 void DrawSpriteTiled(Sprite_t sprite, Vector2 startPos, float rotation, float width, float height, Color color);  
