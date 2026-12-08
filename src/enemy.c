@@ -146,7 +146,7 @@ static void __CreateEnemy(Enemy_t** outE)
     InitAnimation(  &e->explosionAnim, 
                     false, 
                     (sizeof(__explosionSprites) / sizeof(__explosionSprites[0])),  
-                    0.2f,
+                    0.05f,
                     __Die, 
                     e);
 
@@ -366,7 +366,7 @@ void InitEnemy()
     __elapsedfireRate = 0;
     __deathSound = LoadAudioSound("snd_explosion1");
 
-    __spawnRate = 1.5f;
+    __spawnRate = 2.5f;
     __elapsedSpawRate = __spawnRate;
 
     // Bullets params
@@ -410,8 +410,8 @@ void InitEnemy()
                                 CLASSTYPE_Normal,
                                 0 };      
 
-    patterns[2] = (Pattern_t){  3,
-                                2,
+    patterns[2] = (Pattern_t){  2,
+                                3,
                                 (Vector2){size, size},
                                 CENTERED_PIVOT,
                                 (Vector2){30, 8},
@@ -420,8 +420,8 @@ void InitEnemy()
                                 CLASSTYPE_Hard,
                                 0 };        
                                 
-    patterns[3] = (Pattern_t){  3,
-                                1,
+    patterns[3] = (Pattern_t){  1,
+                                3,
                                 (Vector2){size, size},
                                 CENTERED_PIVOT,
                                 (Vector2){50, 0},
@@ -562,24 +562,13 @@ void UpdateEnemy()
     __elapsedSpawRate -= GetFrameTime();
     if(__elapsedSpawRate <= 0)
     {
-        int value = GetRandomValue(0, 1);
-        int yPos = GetRandomValue(0, 50);
+        int xPos = GetRandomValue(-50, screenWidth + 50);
+        int yPos = GetRandomValue(-70, 0);
 
-        Vector2 pos = Vector2Zero();
-
-        if(value == 0)
-        {
-            pos = (Vector2){-100, yPos};
-        }
-
-        if(value == 1)
-        {
-            pos = (Vector2){screenWidth + 100, yPos};
-        }
-
+        Vector2 pos = (Vector2){xPos, yPos};
         Vector2 enemeyToPlayer = Vector2Subtract(GM_GetPlayerPos(), pos);
         Vector2 dir = Vector2Normalize(enemeyToPlayer);
-        __SpawnEnemy(pos, dir, CLASSTYPE_Hard, ENEMYTYPE_Passive);
+        __SpawnEnemy(pos, dir, CLASSTYPE_Easy, ENEMYTYPE_Passive);
 
         __elapsedSpawRate = __spawnRate;
     }
