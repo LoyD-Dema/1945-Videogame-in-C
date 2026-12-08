@@ -5,6 +5,7 @@ static Vector2 __startPos;
 static Vector2 __currenPos;
 static float __speed;
 static float __elapsedTimeSpawnIsland;
+static bool __canScroll;
 
 typedef struct Island{
     Vector2 position;
@@ -89,10 +90,15 @@ void InitBackground()
     }
 
     __currentIslandIndex = 0;
+    __canScroll = true;
 }
 
 void UpdateBackground()
 {
+    UpdateAnimation(&waterAnim);
+    if(!__canScroll)
+        return;
+
     if(__currenPos.y <= __startPos.y + 128)
     {
          __currenPos = (Vector2){__currenPos.x, __currenPos.y + __speed * GetFrameTime()};
@@ -110,7 +116,6 @@ void UpdateBackground()
         __SpawnRandomIsland();
     }
 
-
     for(int i = 0; i < sizeof(__islands) / sizeof(__islands[0]); ++i)
     {
         if(!__islands[i].isActive)
@@ -124,8 +129,6 @@ void UpdateBackground()
 
         __islands[i].position.y += __speed * GetFrameTime();
     }
-
-    UpdateAnimation(&waterAnim);
 }
 
 void DrawBackground()
@@ -139,5 +142,15 @@ void DrawBackground()
 
         DrawSprite(islandsprites[__islands[i].spriteIndex], __islands[i].position, __islands[i].rotation, WHITE);
     }
+}
+
+void PauseBackgroundScrolling()
+{
+    __canScroll = false; 
+}
+
+void ResumeBackgroundScrolling()
+{
+    __canScroll = true; 
 }
 

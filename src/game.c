@@ -299,5 +299,20 @@ Vector2 GM_GetPlayerPos()
     return GetPlayerPos();
 }
 
+uint32_t GM_GetPlayerScore()
+{
+    return GetPlayerScore();
+}
+
+void GM_StopScrolling()
+{
+    PauseBackgroundScrolling();
+}
+
+void GM_ResumeScrolling()
+{
+    ResumeBackgroundScrolling();
+}
+
     
     

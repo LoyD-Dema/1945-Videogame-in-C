@@ -9,5 +9,7 @@ extern Sprite_t islandsprites[];
 void InitBackground();
 void UpdateBackground();
 void DrawBackground();
+void PauseBackgroundScrolling();
+void ResumeBackgroundScrolling();
 
 #endif // BACKGROUND_H

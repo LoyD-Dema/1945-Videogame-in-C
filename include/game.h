@@ -3,6 +3,7 @@
 
 #include "my_collection.h"
 #include "raylib.h"
+#include <stdint.h>
 
 typedef void (*UpdateFn_t)();
 typedef struct Enemy Enemy_t;
@@ -24,5 +25,7 @@ void OnPlayerDie();
 
 float DirectionToAngle(Vector2 dir, float offset);
 Vector2 GM_GetPlayerPos();
+uint32_t GM_GetPlayerScore();
+void GM_StopScrolling();
 
 #endif // GAME_H
