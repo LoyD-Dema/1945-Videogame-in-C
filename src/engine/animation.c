@@ -34,7 +34,8 @@ void UpdateAnimation(Anim_t* a)
 
             a->frame = -1;      
             a->isFinished = true;
-            a->onFinish(a->owner);
+            if(a->onFinish != NULL)
+                a->onFinish(a->owner);
         }
     }
 }

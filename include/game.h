@@ -27,5 +27,6 @@ float DirectionToAngle(Vector2 dir, float offset);
 Vector2 GM_GetPlayerPos();
 uint32_t GM_GetPlayerScore();
 void GM_StopScrolling();
+void GM_ResumeScrolling();
 
 #endif // GAME_H

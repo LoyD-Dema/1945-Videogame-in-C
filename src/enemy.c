@@ -7,6 +7,7 @@
 #include <math.h>
 #include "audio.h"
 #include "raymath.h"
+#include "boss.h"
 
 
 static Sprite_t __sprites[3][3];
@@ -39,6 +40,12 @@ static int __enemiesReady;
 static int __enemiesAlive;
 static float __yTreshold;
 
+// Boss
+bool __canBossSpawn;
+bool __isBossSpawning;
+int __minScore;
+int __bulletsShot;
+
 #pragma region Private Functions
 
 static bool __CompareTwoEnemy(const void* e1, const void* e2)
@@ -57,7 +64,7 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
     if(e->isInvicible)
         return;
 
-    OnEnemyDie(e);
+    OnEnemyDie(e->score);
     RemoveCollider(self);
     e->direction = Vector2Zero();
     e->planeAnim.isFinished = true;
@@ -68,7 +75,12 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
         --__enemiesReady;
         --__enemiesAlive;
     }
-    
+
+    if(__enemiesAlive == 0 && GetPlayerScore() > __minScore)
+    {
+        __canBossSpawn = true;
+        TraceLog(LOG_INFO, "SPAWNING BOSS");
+    }
     e->enemyType = ENEMYTYPE_Dead;
 }
 static void __OnCollisionBullets(BoxCollider_t* self, BoxCollider_t* other)
@@ -129,6 +141,8 @@ static void __Die(void* owner)
 
     myCol_RemoveItemFromVectorList(&__activeEnemies, e, __CompareTwoEnemy);
     myCol_Enqueue(&__eQueue, &e);
+
+    
 }
 
 static void __CreateEnemy(Enemy_t** outE)
@@ -330,6 +344,12 @@ static void __SpawnPattern(const Pattern_t* p)
     }
 }
 
+static void __BossDead()
+{
+    GM_ResumeScrolling();
+    __isBossSpawning = false;
+}
+
 #pragma endregion // Private Functions
 
 void InitEnemy()
@@ -429,165 +449,229 @@ void InitEnemy()
                                 PATTERN_GRID,
                                 CLASSTYPE_Normal,
                                 0 }; 
+
+    // Boss
+    __canBossSpawn = false;
+    __isBossSpawning = false;
+    __minScore = 1450;
+
+    InitBoss(__BossDead);
 }
 
 void UpdateEnemy()
 {
-
-    // If (PlyaerScore > 1500 && __enemiesAlive == 0)
-
-
-    __elapsedfireRate -= GetFrameTime();
-
-
-    for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+    if(IsBossAlive())
     {
+        UpdateBoss();
 
-        Enemy_t* e = NULL;
-        if(!myCol_GetItemFromVectorList(&__activeEnemies, i, &e))
-        {   
-            TraceLog(LOG_ERROR, "%s: Trying to get an Enemy that isn't in the list", __FUNCTION__);
-            exit(-1);
-        }
-
-        // Update Animations
-        if(!e->planeAnim.isFinished)
+        if(__bulletsShot == 45)
         {
-            UpdateAnimation(&e->planeAnim);
+            elapsedTiredTime -= GetFrameTime();
+            if(elapsedTiredTime <= 0)
+            {
+                elapsedTiredTime = tiredTime;
+                __bulletsShot = 0;
+            }
         }
         else
         {
-            UpdateAnimation(&e->explosionAnim);
-        }
-
-        if(e->enemyType == ENEMYTYPE_Active)
-        {
-            
-            if(__enemiesReady < __enemiesAlive)
+            elapsedFireRateBoss -= GetFrameTime();
+            if(elapsedFireRateBoss <= 0)
             {
-                // Move
-                __MoveEnemy(e);
-                __SetInvicibleColor(e);
-
-                if(!e->isInPosition && e->position.y > __yTreshold)
+                // Shoot
+                Bullet_t* b;
+                if(!GetBullet(&__bQueue, &b))
                 {
-                    ++__enemiesReady;
-                    e->isInPosition = true;
+                    CreateBullet(&b, BULLET_TYPE_Enemy, 10, 350, __OnCollisionBullets);
+                    AddCollider(&b->bulletCollider);
                 }
+
+                b->position = GetShootingPos();
+                Vector2 enemeyToPlayer = Vector2Subtract(GM_GetPlayerPos(), GetShootingPos());
+                SET_COLLIDER_POS(b->bulletCollider, b->position);
+                b->direction = Vector2Normalize(enemeyToPlayer);
+
+                myCol_AddToVectorList(&__activeBullets, &b);
+                elapsedFireRateBoss = fireRateBoss;
+
+                ++__bulletsShot;
+            }
+        }
+    }
+    else if(__isBossSpawning)
+    {
+        UpdateBoss();
+    }
+    else
+    {
+        __elapsedfireRate -= GetFrameTime();
+
+        for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+        {
+
+            Enemy_t* e = NULL;
+            if(!myCol_GetItemFromVectorList(&__activeEnemies, i, &e))
+            {   
+                TraceLog(LOG_ERROR, "%s: Trying to get an Enemy that isn't in the list", __FUNCTION__);
+                exit(-1);
+            }
+
+            // Update Animations
+            if(!e->planeAnim.isFinished)
+            {
+                UpdateAnimation(&e->planeAnim);
             }
             else
             {
-                if(e->isInPosition)
-                {
-                    e->isInvicible = false;
-                    e->color = WHITE;
-                    e->isInPosition = false;
-                }
-
-                // Shoot
-                if(__elapsedfireRate <= 0)
-                {
-                    __Shoot(e);
-                }
+                UpdateAnimation(&e->explosionAnim);
             }
-        }
-        else if(e->enemyType == ENEMYTYPE_Passive)
-        {
-            __MoveEnemy(e);
 
-            if(!e->isInPosition)
+            if(e->enemyType == ENEMYTYPE_Active)
             {
-                __SetInvicibleColor(e);
+                
+                if(__enemiesReady < __enemiesAlive)
+                {
+                    // Move
+                    __MoveEnemy(e);
+                    __SetInvicibleColor(e);
 
-                if( (e->position.x > 0 || e->position.x < GetScreenWidth()) && 
-                    (e->position.y > 0 || e->position.y < GetScreenHeight()))
+                    if(!e->isInPosition && e->position.y > __yTreshold)
                     {
+                        ++__enemiesReady;
                         e->isInPosition = true;
-                        e->isInvicible = false;
-                        e->color = WHITE;   
                     }
-            }
-            else
-            {
-
-                // Shoot
-                if(__elapsedfireRate <= 0)
+                }
+                else
                 {
-                    __Shoot(e);
+                    if(e->isInPosition)
+                    {
+                        e->isInvicible = false;
+                        e->color = WHITE;
+                        e->isInPosition = false;
+                    }
+
+                    // Shoot
+                    if(__elapsedfireRate <= 0)
+                    {
+                        __Shoot(e);
+                    }
                 }
             }
+            else if(e->enemyType == ENEMYTYPE_Passive)
+            {
+                __MoveEnemy(e);
+
+                if(!e->isInPosition)
+                {
+                    __SetInvicibleColor(e);
+
+                    if( (e->position.x > 0 || e->position.x < GetScreenWidth()) && 
+                        (e->position.y > 0 || e->position.y < GetScreenHeight()))
+                        {
+                            e->isInPosition = true;
+                            e->isInvicible = false;
+                            e->color = WHITE;   
+                        }
+                }
+                else
+                {
+
+                    // Shoot
+                    if(__elapsedfireRate <= 0)
+                    {
+                        __Shoot(e);
+                    }
+                }
+            }
+            else if(e->enemyType == ENEMYTYPE_Dead)
+            {
+                
+            }
         }
-        else if(e->enemyType == ENEMYTYPE_Dead)
+
+        if(__elapsedfireRate <= 0)
         {
-            
+            __elapsedfireRate = __fireRate;
         }
-    }
-
-    if(__elapsedfireRate <= 0)
-    {
-        __elapsedfireRate = __fireRate;
-    }
 
 
-    // Spawn
-    if(__enemiesAlive == 0)
-    {
-        // Spawn a new Pattern
-        __enemiesReady = 0;
+        // Spawn
 
-        float groupLenght = 0; 
-        VectorList_t pList;
-        myCol_CreateVectorList(sizeof(Pattern_t), &pList);
-        __GetRandomPatterns(&pList, &groupLenght);
-
-        float emptySpace = GetScreenWidth() - groupLenght;
-        float groupXOffset = emptySpace / (myCol_VectorListCount(&pList) + 1);
-        float currentPatternLenght = 0;
-
-        for(size_t i = 0; i < myCol_VectorListCount(&pList); ++i)
+        if(__canBossSpawn)
         {
-            Pattern_t p;
-            myCol_GetItemFromVectorList(&pList, i, &p);
-            p.startPos.x = groupXOffset + currentPatternLenght + groupXOffset * i;
-
-            __SpawnPattern(&p);
-
-            currentPatternLenght += p.lenght;
+            GM_StopScrolling();
+            __minScore *= 2.5f;
+            __canBossSpawn = false;
+            __isBossSpawning = true;
         }
+        else
+        {
+             // Spawn a new Pattern
+            if(__enemiesAlive == 0 && !__canBossSpawn)
+            {
+                __enemiesReady = 0;
 
-        myCol_DestroyVectorList(&pList);
+                float groupLenght = 0; 
+                VectorList_t pList;
+                myCol_CreateVectorList(sizeof(Pattern_t), &pList);
+                __GetRandomPatterns(&pList, &groupLenght);
+
+                float emptySpace = GetScreenWidth() - groupLenght;
+                float groupXOffset = emptySpace / (myCol_VectorListCount(&pList) + 1);
+                float currentPatternLenght = 0;
+
+                for(size_t i = 0; i < myCol_VectorListCount(&pList); ++i)
+                {
+                    Pattern_t p;
+                    myCol_GetItemFromVectorList(&pList, i, &p);
+                    p.startPos.x = groupXOffset + currentPatternLenght + groupXOffset * i;
+
+                    __SpawnPattern(&p);
+
+                    currentPatternLenght += p.lenght;
+                }
+
+                myCol_DestroyVectorList(&pList);
+            }
+
+            // Spawn passive enemy
+            __elapsedSpawRate -= GetFrameTime();
+            if(__elapsedSpawRate <= 0)
+            {
+                int xPos = GetRandomValue(-50, screenWidth + 50);
+                int yPos = GetRandomValue(-70, 0);
+
+                Vector2 pos = (Vector2){xPos, yPos};
+                Vector2 enemeyToPlayer = Vector2Subtract(GM_GetPlayerPos(), pos);
+                Vector2 dir = Vector2Normalize(enemeyToPlayer);
+                __SpawnEnemy(pos, dir, CLASSTYPE_Easy, ENEMYTYPE_Passive);
+
+                __elapsedSpawRate = __spawnRate;
+            }
+        }
     }
-
-    // Spawn passive enemy
-    __elapsedSpawRate -= GetFrameTime();
-    if(__elapsedSpawRate <= 0)
-    {
-        int xPos = GetRandomValue(-50, screenWidth + 50);
-        int yPos = GetRandomValue(-70, 0);
-
-        Vector2 pos = (Vector2){xPos, yPos};
-        Vector2 enemeyToPlayer = Vector2Subtract(GM_GetPlayerPos(), pos);
-        Vector2 dir = Vector2Normalize(enemeyToPlayer);
-        __SpawnEnemy(pos, dir, CLASSTYPE_Easy, ENEMYTYPE_Passive);
-
-        __elapsedSpawRate = __spawnRate;
-    }
-
-    // else 
-    // Spawn Boss
 
     UpdateBullets(&__activeBullets, &__bQueue);
 }
 
 void DrawEnemy()
 {
-    for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+
+    if(IsBossAlive() || __isBossSpawning)
     {
-        Enemy_t* e;
-        myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
-        DrawSprite(__GetCurrentSprite(e), e->position, e->rotation, e->color);
-        //DrawEnemyCollider(e);
-    } 
+        DrawBoss();
+    }
+
+    if(!IsBossAlive())
+    {
+        for(int i = 0; i < myCol_VectorListCount(&__activeEnemies); ++i)
+        {
+            Enemy_t* e;
+            myCol_GetItemFromVectorList(&__activeEnemies, i, &e);
+            DrawSprite(__GetCurrentSprite(e), e->position, e->rotation, e->color);
+            //DrawEnemyCollider(e);
+        } 
+    }
 
     DrawBullets(&__activeBullets);
 }

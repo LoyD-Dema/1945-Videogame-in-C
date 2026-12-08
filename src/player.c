@@ -228,11 +228,6 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
 
     AddCollider(&playerBoxCollider);
 
-
-    Bullet_t b;
-    b.baseDamage = 10;
-    b.speed = 450;
-
     CreateBullets(&__bQueue, BULLET_TYPE_Player, __baseBulletDamage, __baseBulletSpeed, __OnCollisionBullets);
 
     myCol_CreateVectorList(sizeof(Bullet_t*),&__activeBullets);
@@ -241,7 +236,6 @@ void InitPlayer(Vector2 startPos, float speed, Vector2 confiens)
 
     UpdateFn_t drawFn = DrawPlayer;
     myCol_AddToVectorList(&DrawList, &drawFn);
-
 
     // UI
     InitUI(__health, __life);

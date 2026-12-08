@@ -47,12 +47,13 @@ static void __InitScene()
 
     // Bullet
     InitBullet();
+    
+    // Enemy
+    InitEnemy();
 
     // Player
     InitPlayer((Vector2){screenWidth * 0.5f, screenHeight * 0.5f}, 250.0f, 
                 (Vector2){screenWidth * 0.5f - 50, 200});
-    // Enemy
-    InitEnemy();
 
     // Background
     InitBackground();
@@ -276,9 +277,9 @@ void Gameloop()
 
 // GameManeger
 
-void OnEnemyDie(Enemy_t* e)
+void OnEnemyDie(uint32_t score)
 {
-    UpdatePlayerScore(e->score);
+    UpdatePlayerScore(score);
 }
 
 void OnPlayerDie()
