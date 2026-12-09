@@ -135,6 +135,9 @@ void Init()
 {
     InitWindow(screenWidth, screenHeight, "1945");
     
+    Image icon = LoadImage("resources/icon.png");   
+    SetWindowIcon(icon);
+
     __splashImageSprite = (Sprite_t){703, 404, 115, 58, CENTERED_PIVOT};
     __arrowSprite = (Sprite_t){570, 391, 6, 11, CENTERED_PIVOT};
     __playGameSprite = (Sprite_t){582, 390, 93, 13, MIDDLE_LEFT_PIVOT};
