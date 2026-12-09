@@ -45,7 +45,6 @@ The goal of the project is to **explore and demonstrate the use of the C program
 
 > 🎬 **Watch the full gameplay on YouTube**
 
-<!-- TODO: replace VIDEO_ID and the thumbnail path -->
 [![1945 Gameplay Video](docs/images/video_thumbnail.png)](https://youtu.be/7DAge9pqFK4)
 
 **Link:** https://youtu.be/7DAge9pqFK4
@@ -85,8 +84,6 @@ Occasionally a **boss fight** appears.
 
 ## Screenshots
 
-<!-- TODO: replace the paths with your real images -->
-
 | Main Menu | Gameplay |
 |:--:|:--:|
 | ![Main Menu](docs/images/main_menu.png) | ![Gameplay](docs/images/game.png) |
@@ -99,18 +96,35 @@ Occasionally a **boss fight** appears.
 
 ## Build and Run
 
-### Requirements
+### Quick Start (no build required)
+
+The easiest way to play is to download the **ready-to-run version** of the game. You do **not** need to clone the repository or compile anything.
+
+1. Go to the [**Releases**](https://github.com/LoyD-Dema/1945-Videogame-in-C/releases) page of this repository.
+2. In the latest release, open the **Assets** section and click on the game file: **`1945v1.0.zip`**. The download starts right away.
+3. Extract the `.zip` anywhere on your computer (Windows).
+4. Open the extracted folder and run **`1945-App.exe`**.
+
+> **Important:** do **not** use the green **Code → Download ZIP** button, nor the **Source code (zip)** files listed in Assets: they contain only the source code, not the playable game.
+
+> **Important:** `1945-App.exe` needs **`raylib.dll`** and the **`resources`** folder to stay in the **same folder**. Do not move or delete them.
+
+### Build from Source
+
+If you prefer to compile the game yourself, follow the steps below.
+
+#### Requirements
 
 - A C compiler
 - [raylib](https://github.com/raysan5/raylib) 
 
-### Build
+#### Build
 Click the Build button in VS Code or use the command:
 ```bash
 cmake -B build
 ```
 
-### Run
+#### Run
 Click the Run button in VS Code or use the command:
 ```bash
 cd build
@@ -123,7 +137,7 @@ cd Debug
 
 This project was built to **examine the usage of the C language by developing a videogame**.
 
-Instead of relying only on raylib, several **core systems were written from scratch in C**. The main ones are summarized below.
+raylib provides graphics, input and audio. On top of it, the project includes several **core systems written in C**, which together work as a small custom **"engine"**. The main ones are summarized below.
 
 | System | Purpose |
 |:--|:--|
