@@ -98,15 +98,15 @@ void InitBoss(OnBossDie_t f)
     __currentHealth = __maxHealth;
     __isAlive = false;
 
-    tiredTime = 6.5;       
+    tiredTime = 7;       
     elapsedTiredTime = tiredTime;
 
-    __position = (Vector2){GetScreenWidth() * 0.5f, 300};
+    __position = (Vector2){GetScreenWidth() * 0.5f, 470};
     __score = 5000;
     __shootingPos = (Vector2){__position.x, __position.y + 30};
 
     // Bullets
-    fireRateBoss = 0.1f;
+    fireRateBoss = 0.085f;
     elapsedFireRateBoss = fireRateBoss;
 
     // __bossCollider
