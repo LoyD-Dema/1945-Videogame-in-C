@@ -46,9 +46,9 @@ The goal of the project is to **explore and demonstrate the use of the C program
 > 🎬 **Watch the full gameplay on YouTube**
 
 <!-- TODO: replace VIDEO_ID and the thumbnail path -->
-[![1945 Gameplay Video](docs/images/video-thumbnail.png)](https://www.youtube.com/watch?v=VIDEO_ID)
+[![1945 Gameplay Video](docs/images/video_thumbnail.png)](https://youtu.be/7DAge9pqFK4)
 
-**Link:** https://www.youtube.com/watch?v=VIDEO_ID
+**Link:** https://youtu.be/7DAge9pqFK4
 
 ---
 
