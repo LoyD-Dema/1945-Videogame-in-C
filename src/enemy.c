@@ -425,10 +425,6 @@ static void __MoveAndShoot()
                 }
             }
         }
-        else if(e->enemyType == ENEMYTYPE_Dead)
-        {
-            
-        }
     }
 
     if(__elapsedfireRate <= 0)
@@ -496,6 +492,7 @@ static void __BossDead()
 {
     GM_ResumeScrolling();
     __isBossSpawning = false;
+    __bulletsShot = 0;
 }
 
 #pragma endregion // Private Functions

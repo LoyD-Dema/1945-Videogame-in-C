@@ -41,12 +41,14 @@ static void __OnCollision(BoxCollider_t* self, BoxCollider_t* other)
         __enterAnimation.isFinished = false;
         
         __idleAnimation.frame = 0;
+        __isAlive = false;
+        elapsedFireRateBoss = fireRateBoss;
+        elapsedTiredTime = tiredTime;
         
-        OnEnemyDie(__score);
-
         RemoveCollider(&__bossCollider);
         HideBossUI();
-        __isAlive = false;
+
+        OnEnemyDie(__score);
     }
 }
 
