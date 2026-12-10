@@ -42,12 +42,7 @@ The goal of the project is to **explore and demonstrate the use of the C program
 ---
 
 ## Gameplay Video
-
-> 🎬 **Watch the full gameplay on YouTube**
-
-[![1945 Gameplay Video](docs/images/video_thumbnail.png)](https://youtu.be/7DAge9pqFK4)
-
-**Link:** https://youtu.be/7DAge9pqFK4
+[**Video Gameplay**](https://youtu.be/7DAge9pqFK4)
 
 ---
 
@@ -235,7 +230,9 @@ Some techniques of the C language appear across all these systems:
 ---
 <div align="center">
 
-[![AIV](docs/images/aiv_logo.png)](https://www.aiv01.it)
+<a href="https://www.aiv01.it">
+  <img src="docs/images/aiv_logo.png" alt="Accademia Italiana Videogiochi (AIV)" width="200">
+</a>
 
 Developed in **C** at **Accademia Italiana Videogiochi (AIV)**
 
