@@ -101,13 +101,13 @@ Occasionally a **boss fight** appears.
 The easiest way to play is to download the **ready-to-run version** of the game. You do **not** need to clone the repository or compile anything.
 
 1. Go to the [**Releases**](https://github.com/LoyD-Dema/1945-Videogame-in-C/releases) page of this repository.
-2. In the latest release, open the **Assets** section and click on the game file: **`1945v1.0.zip`**. The download starts right away.
+2. In the latest release, open the **Assets** section and click on the game file: **`1945.zip`**. The download starts right away.
 3. Extract the `.zip` anywhere on your computer (Windows).
 4. Open the extracted folder and run **`1945-App.exe`**.
 
 > **Important:** do **not** use the green **Code → Download ZIP** button, nor the **Source code (zip)** files listed in Assets: they contain only the source code, not the playable game.
 
-> **Important:** `1945-App.exe` needs **`raylib.dll`** and the **`resources`** folder to stay in the **same folder**. Do not move or delete them.
+> **Important:** `1945-App.exe` needs **`raylib.dll`**, **`vcruntime140.dll`** and the **`resources`** folder to stay in the **same folder**. Do not move or delete them.
 
 ### Build from Source
 
@@ -115,8 +115,8 @@ If you prefer to compile the game yourself, follow the steps below.
 
 #### Requirements
 
-- A C compiler
-- [raylib](https://github.com/raysan5/raylib) 
+- A **C compiler**
+- [**CMake**](https://cmake.org/) (version **4.0** or newer)
 
 #### Build
 Click the Build button in VS Code or use the command:
@@ -233,8 +233,9 @@ Some techniques of the C language appear across all these systems:
 - **Accademia Italiana Videogiochi (AIV)**
 
 ---
-
 <div align="center">
+
+[![AIV](docs/images/aiv_logo.png)](https://www.aiv01.it)
 
 Developed in **C** at **Accademia Italiana Videogiochi (AIV)**
 
